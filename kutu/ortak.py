@@ -1,7 +1,8 @@
 # ortak sahne araçları: malzeme, nesne, tesbih, stüdyo, kamera, çizim. Sahneler `from ortak import *` ile kullanır.
 # python3 <sahne>.py <tip> <kare,kare..|parça/toplam> [ölçek%] [örnek] → bl/0000.png   600 kare, 30 kare/sn, 1 birim = 1 cm
 import bpy,json,sys,os,math,time,numpy as np
-from mathutils import Matrix,Vector,Euler
+from mathutils import Matrix,Vector,Euler,Quaternion
+from desen import boy
 TIP,KR=sys.argv[1],sys.argv[2];OL=int(sys.argv[3]) if len(sys.argv)>3 else 40;OR=int(sys.argv[4]) if len(sys.argv)>4 else 32
 SY=TIP=='siyah';PI=math.pi;TH=.055
 bpy.ops.wm.read_factory_settings(use_empty=True);sc=bpy.context.scene;R=sc.render;R.engine='CYCLES';R.resolution_x,R.resolution_y=1440,2560;R.resolution_percentage=OL;R.fps=30
@@ -46,9 +47,12 @@ def kadife(ad,renk):
 def celik(ad,renk,rg):
     n=N(ad);v=n('Mapping',{'Vector':n('TexCoord').outputs['Object'],'Scale':(.6,14,14)}).outputs[0];g=n.gur(2.,5,v)
     return n.bag(Base_Color=renk,Metallic=1.,Roughness=n.ara(g,.3,.7,rg*.75,rg*1.35),Normal=n.kab(g,.06,.02))
+KREM=duz('krem',(.66,.63,.54),.38,doku=(70,.06,.01),Coat_Weight=.35,Coat_Roughness=.18);ALU=celik('alu',(.72,.73,.74),.34);CEL=celik('celik',(.6,.61,.63),.24);KROM=celik('krom',(.8,.81,.83),.09);SYH=duz('syh',(.018,.018,.02),.42,doku=(90,.1,.01));LAS=duz('lastik',(.022,.022,.023),.65,doku=(60,.3,.02));MVK=duz('mavikayis',(.015,.13,.5),.5);BYK=duz('beyazkayis',(.7,.7,.68),.5);SAR=duz('sari',(.85,.5,.02),.4);KIR=duz('kirmizi',(.6,.02,.015),.35);SUN=duz('sunger',(.75,.2,.04),.8,doku=(18,.5,.05));KONT=duz('kontra',(.42,.25,.11),.55,doku=(8,.2,.03))
+def isik(ad,renk,g):
+    n=N(ad);n.bag(Base_Color=(0.,0.,0.),Emission_Color=renk,Emission_Strength=g);return n.m
 # --- kümeler ---
 def kume(ad):c=bpy.data.collections.new(ad);sc.collection.children.link(c);return c
-MAK,STU,KUT=[kume(a) for a in('makine','studyo','kutu')]
+MAK,STU,KUT,FRM=[kume(a) for a in('makine','studyo','kutu','form')]
 TUM=[]
 def nes(ad,me,c,mt=None,ust=None,yer=(0,0,0),don=(0,0,0)):
     o=bpy.data.objects.new(ad,me);c.objects.link(o);o.location=yer;o.rotation_euler=don;o.parent=ust
@@ -71,6 +75,13 @@ def sil(ad,r,boyx,yer,mt,c,eks='X',n=64,ust=None):
     for i in range(n):j=(i+1)%n;f.append((2*i,2*j,2*j+1,2*i+1))
     f+=[tuple(2*i for i in range(n))[::-1],tuple(2*i+1 for i in range(n))]
     o=nes(ad,ag(ad,v,f,duzgun=True),c,mt,ust,yer,{'X':(0,0,0),'Z':(0,PI/2,0),'Y':(0,0,PI/2)}[eks]);m=o.modifiers.new('p','BEVEL');m.width=.08;m.segments=3;m.limit_method='ANGLE';m.harden_normals=True;return o
+def dizi(o,adet,adim): # aynı parçadan sıra
+    m=o.modifiers.new('d','ARRAY');m.count=adet;m.use_relative_offset=False;m.use_constant_offset=True;m.constant_offset_displace=adim;return o
+def delikli(ad,dis,del_,kal,mt,c,yer=(0,0,0),ust=None): # delikli levha
+    k=bpy.data.curves.new(ad,'CURVE');k.dimensions='2D';k.fill_mode='BOTH';k.extrude=kal/2;k.materials.append(mt)
+    for P in[dis]+del_:s=k.splines.new('POLY');s.points.add(len(P)-1);s.points.foreach_set('co',np.c_[np.array(P),np.zeros(len(P)),np.ones(len(P))].ravel());s.use_cyclic_u=True
+    return nes(ad,k,c,None,ust,yer)
+def dort(a,b,x=0,y=0):return[(x-a,y-b),(x+a,y-b),(x+a,y+b),(x-a,y+b)]
 def cizgi(ad,P,r,mt,c,kapali=False):
     k=bpy.data.curves.new(ad,'CURVE');k.dimensions='3D';s=k.splines.new('POLY');s.points.add(len(P)-1);s.points.foreach_set('co',np.c_[np.array(P,float),np.ones(len(P))].ravel());s.use_cyclic_u=kapali;k.bevel_depth=r;k.bevel_resolution=4;k.use_fill_caps=True;k.materials.append(mt);return nes(ad,k,c)
 n=N('kehribar');ob=n('ObjectInfo').outputs['Random'];kay=n('CombineXYZ',{0:n.mt('MULTIPLY',ob,61.),1:n.mt('MULTIPLY',ob,17.)}).outputs[0];v=n('VectorMath',{0:n('TexCoord').outputs['Object'],1:kay},operation='ADD').outputs[0]
@@ -122,6 +133,33 @@ def tesbih(z,dal,t,x0=0,y0=0):
         if o.rotation_quaternion.dot(q)<0:q.negate()
         o.rotation_quaternion=q
     for c,P in((IPL,HP),(IPK,KPt)):c.data.splines[0].points.foreach_set('co',np.c_[P[:,0]-ORX+x0,P[:,1]-.12+y0,[zz(x) for x in P[:,0]],np.ones(len(P))].ravel());c.data.update_tag()
+# --- katlanan karton: dış yüz -z, iç yüz +z; duvarlar +z'ye katlanır ---
+TW=1.5
+def anahat(k):
+    L,W,H=k;x,y=L/2,W/2;return[(-x,-y-H),(x,-y-H),(x+TW,-y-H+.35),(x+TW,-y-.18),(x,-y-.04),(x+H,-y+.03),(x+H,y-.03),(x,y+.04),(x+TW,y+.18),(x+TW,y+H-.35),(x,y+H),(-x,y+H),(-x-TW,y+H-.35),(-x-TW,y+.18),(-x,y+.04),(-x-H,y-.03),(-x-H,-y+.03),(-x,-y-.04),(-x-TW,-y-.18),(-x-TW,-y-H+.35)]
+class Karton:
+    def __init__(s,par,k,mt,ust=None):
+        s.k=k;L,W,H=k;A,B=boy(k);x,y=L/2,W/2;s.kok=nes(par,None,KUT,None,ust)
+        def yuz(ad,P,ust,yer): # P: açık karton düzleminde köşeler (saat yönü tersi)
+            n=len(P);v=[(a-yer[0],b-yer[1],0) for a,b in P]+[(a-yer[0],b-yer[1],-TH) for a,b in P];f=[tuple(range(n)),tuple(range(2*n-1,n-1,-1))]+[(i,i+n,(i+1)%n+n,(i+1)%n) for i in range(n)]
+            uv=[(a/A+.5,.5-b/B) for a,b in P]*2;me=ag(par+ad,v,f,uv,[1,0]+[2]*n);[me.materials.append(m) for m in mt];return me
+        def men(ust,P0,P1,yer): # kıvrım yerindeki yuvarlak sırt
+            a,b=Vector((*P0,0)),Vector((*P1,0));d=(b-a).normalized();q=Vector((-d.y,d.x,0));v=[];uv=[];f=[];m=14
+            for p in(a,b):
+                for i in range(m):t=2*PI*i/m;c=p+(q*math.cos(t)+Vector((0,0,1))*math.sin(t))*TH;v.append((c.x-yer[0],c.y-yer[1],c.z));uv.append((p.x/A+.5,.5-p.y/B))
+            f=[(i,(i+1)%m,(i+1)%m+m,i+m) for i in range(m)];me=ag(par+'men',v,f,uv,[0 if i>=m/2 else 1 for i in range(m)],True);[me.materials.append(o) for o in mt];return nes(par+'men',me,KUT,None,ust)
+        s.taban=nes(par+'taban',yuz('t',[(-x,-y),(x,-y),(x,y),(-x,y)],None,(0,0)),KUT,None,s.kok);s.u,s.b,s.d=[],[],[]
+        for i in(-1,1):
+            Y=i*y;P=[(-x,Y),(x,Y),(x,Y+i*H),(-x,Y+i*H)];P=P if i>0 else P[::-1];o=nes(par+'uz',yuz('u',P,None,(0,Y)),KUT,None,s.kok,(0,Y,0));s.u.append((o,i*PI/2));men(s.kok,(-x,Y),(x,Y),(0,0))
+            for j in(-1,1):
+                X=j*(x-TH*1.5);P=[(X,Y+i*.1),(X+j*TW,Y+i*.25),(X+j*TW,Y+i*(H-.35)),(X,Y+i*(H-.04))];P=P if i*j>0 else P[::-1];q=nes(par+'dil',yuz('d',P,None,(X,Y)),KUT,None,o,(X,0,0));s.d.append((q,-j*PI/2))
+        for j in(-1,1):
+            X=j*x;P=[(X,-y),(X+j*H,-y+.03),(X+j*H,y-.03),(X,y)];P=P if j>0 else P[::-1];o=nes(par+'kisa',yuz('k',P,None,(X,0)),KUT,None,s.kok,(X,0,0));s.b.append((o,-j*PI/2));men(s.kok,(X,-y),(X,y),(0,0))
+        TUM.extend([s.kok]+[o for o,_ in s.u+s.b+s.d])
+    def kat(s,u1,u2,d,b1,b2):
+        for (o,a),u in zip(s.u,(u1,u2)):o.rotation_euler=(a*u,0,0)
+        for o,a in s.d:o.rotation_euler=(0,a*d,0)
+        for (o,a),u in zip(s.b,(b1,b2)):o.rotation_euler=(0,a*u,0)
 # --- stüdyo, ışık, kamera ---
 def fon(r):
     P=[(-60,0)]+[(40+18*math.sin(a),18-18*math.cos(a)) for a in np.linspace(0,PI/2,16)]+[(58,120)];v=[];f=[]
@@ -144,14 +182,39 @@ GA=np.exp(-(np.linspace(-.6,.6,13)/.28)**2/2);GA/=GA.sum()
 KRTI=alan(STU,(0,40,30),(0,0,2),7500,46,20,(1,.95,.88));TUM.append(KRTI);KRTI.visible_diffuse=False if hasattr(KRTI,'visible_diffuse') else None
 def kart(k): # kameranın karşısındaki yansıtıcı: altın baskı her açıda parlasın
     a,e=math.radians(k[4]+180),math.radians(k[5]+4);h=Vector((0,0,2));p=h+Vector((math.cos(a)*math.cos(e),math.sin(a)*math.cos(e),math.sin(e)))*62;KRTI.location=p;KRTI.rotation_euler=(h-p).to_track_quat('-Z','Y').to_euler()
+T0=[0.] # çizilen karenin anı
 def ciz(i,cik,poz,kes):
-    t=i/30;sh=kes(t)
+    t=i/30;sh=kes(t);T0[0]=t
     for o in TUM:o.animation_data_clear()
     for d in(-1,1,0):
         poz(t+d/30,sh)
         for o in TUM:o.keyframe_insert('location',frame=i+d);o.keyframe_insert('rotation_quaternion' if o.rotation_mode=='QUATERNION' else 'rotation_euler',frame=i+d)
     sc.frame_set(i);cy.seed=i;R.filepath=os.path.abspath(f'{cik}/{i:04d}.png');z=time.time();bpy.ops.render.render(write_still=True);print('KARE',i,round(time.time()-z,1),flush=True)
-def basla(poz,kes=lambda t:None):
+def goster(k,v): # nesneyi bütün alt parçalarıyla göster/gizle
+    k.hide_render=not v
+    for c in k.children:goster(c,v)
+def tara(poz,kes,muaf): # her karede birbirine giren parçaları bulur; temas sayılmaz (0,06 cm pay)
+    from mathutils.bvhtree import BVHTree
+    kac={}
+    for i in range(0,600,3):
+        t=i/30;T0[0]=t;poz(t,kes(t));bpy.context.view_layer.update();G=[]
+        for o in bpy.data.objects:
+            if o.type!='MESH' or o.hide_render or any(c.hide_render for c in o.users_collection) or not o.get('grup'):continue
+            V=[o.matrix_world@v.co for v in o.data.vertices];c=sum(V,Vector())/len(V);nr=[(o.matrix_world.to_3x3()@v.normal) for v in o.data.vertices];V=[v-n*.06 for v,n in zip(V,nr)];lo=Vector([min(v[k] for v in V) for k in range(3)]);hi=Vector([max(v[k] for v in V) for k in range(3)])
+            G.append((o,o['grup'],lo,hi,BVHTree.FromPolygons(V,[p.vertices[:] for p in o.data.polygons])))
+        for a in range(len(G)):
+            for b in range(a+1,len(G)):
+                A,B=G[a],G[b]
+                if A[1]==B[1] or frozenset((A[1],B[1])) in muaf:continue
+                if all(A[2][k]<B[3][k] and B[2][k]<A[3][k] for k in range(3)) and A[4].overlap(B[4]):kac.setdefault((A[1],B[1]),[]).append(round(t,1))
+    for k,v in kac.items():print('IC ICE',*k,sorted(set(v))[:12],flush=True)
+    print('TARAMA BITTI',len(kac),'cift',flush=True)
+def grupla(ad,*K):
+    for k in K:
+        if k.type=='MESH':k['grup']=ad
+        grupla(ad,*k.children)
+def basla(poz,kes=lambda t:None,muaf=()):
+    if KR=='tara':return tara(poz,kes,{frozenset(m) for m in muaf})
     if '/' in KR:a,b=map(int,KR.split('/'));LK=range(a,600,b)
     else:LK=[int(x) for x in KR.split(',')]
     cik=os.environ.get('CIK','bl');os.makedirs(cik,exist_ok=True);R.image_settings.file_format='PNG'

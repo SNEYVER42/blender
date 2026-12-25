@@ -46,7 +46,24 @@ def yap(ad):
             f=ImageFont.truetype('Montserrat.ttf',round(1.75*P));f.set_variation_by_axes([700]);T='LOGONUZ';ar=.33*P;g=[f.getlength(t) for t in T];x=w/2-(sum(g)+ar*(len(T)-1))/2
             for t,b in zip(T,g):m.text((x,h/2),t,font=f,fill=255,anchor='lm');x+=b+ar
         im.save(f'{ad}_{par}.png');al.save(f'{ad}_{par}_altin.png')
+DERI=(27.,8.,2.);AHS=(26.,6.)
+def yazi_ort(m,w,h,z,ar,kal,c):
+    f=ImageFont.truetype('Montserrat.ttf',round(z*P));f.set_variation_by_axes([kal]);T='LOGONUZ';g=[f.getlength(t) for t in T];x=w/2-(sum(g)+ar*P*(len(T)-1))/2
+    for t,b in zip(T,g):m.text((x,h/2),t,font=f,fill=c,anchor='lm');x+=b+ar*P
+def cerceve(m,w,h,a,b,kal,q=.5):
+    x,y,q=a/2*P,b/2*P,q*P;p=[(w/2+u,h/2+v) for u,v in[(-x+q,-y),(x-q,-y),(x,-y+q),(x,y-q),(x-q,y),(-x+q,y),(-x,y-q),(-x,-y+q)]];m.line(p+p[:2],fill=255,width=kal,joint='curve')
+def kivrim(m,x,y,s,yx,yy): # köşe süsü: çift sarmal
+    for b,t0,yon in((1.,0,1),(.72,math.pi/2,-1)):
+        for i in range(160):
+            u=i/159;a=t0+yon*u*6.6;r=s*b*(1-u)**.75;px=x+yx*(s*b-r*math.cos(a)*.95)*P;py=y+yy*(s*b*.5+r*math.sin(a)*.6)*P;k=P*.05*(.5+math.sin(u*3.1));m.ellipse([px-k,py-k,px+k,py+k],fill=255)
+def ekler():
+    _,m=tuval(DERI,(0,0,0));d=ImageDraw.Draw(m);w,h=m.size;yazi_ort(d,w,h,1.55,.34,600,255);cerceve(d,w,h,14.6,3.3,10);cerceve(d,w,h,14.1,2.8,5);m.save('deri_kapak_altin.png')
+    w,h=round(AHS[0]*P),round(AHS[1]*P);m=Image.new('L',(w,h),0);d=ImageDraw.Draw(m);yazi_ort(d,w,h,1.45,.32,700,255);cerceve(d,w,h,24.6,4.7,9,.7);cerceve(d,w,h,24.1,4.2,5,.7)
+    for a in(-1,1):
+        for b in(-1,1):kivrim(d,w/2+a*7.2*P,h/2+b*.12*P,1.7,a,b)
+    m.save('ahsap_kapak_iz.png')
 if __name__=='__main__':
+    ekler()
     for a in('siyah','beyaz'):yap(a)
     S=Image.new('RGB',(1500,900),(120,120,120))
     for i,a in enumerate(('siyah','beyaz')):

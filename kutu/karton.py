@@ -1,113 +1,142 @@
-# karton kutu: tabaka → kesim → katlama → tesbih → kapak. tip: siyah | beyaz
+# karton kutu: kesim hattı → bantta akış → kurma kalıbı → tesbih → kapak. tip: siyah | beyaz
 from ortak import *
 from desen import KAPAK,ALT,boy
 def baski(par):
     n=N('baski_'+par);a=n('TexImage',interpolation='Cubic');a.image=res(f'{TIP}_{par}.png');g=n('TexImage',interpolation='Cubic');g.image=res(f'{TIP}_{par}_altin.png',True)
     lif=n.gur(55,5);k=n.ara(g.outputs[0],.35,.65,0,1);h=n.mt('ADD',n.mt('MULTIPLY',lif,.16),n.mt('MULTIPLY',k,.5))
     return n.bag(Base_Color=n.mix(k,a.outputs[0],(.93,.58,.2)),Metallic=k,Roughness=n.mix(k,(.5,)*3,(.2,)*3),Specular_IOR_Level=.22,Normal=n.kab(h,.35,.02,invert=False))
-MB={'kapak':baski('kapak'),'alt':baski('alt')};KRT=duz('karton',(.74,.7,.62),.75,doku=(30,.2,.02));IC=duz('ic',(.012,.012,.014) if SY else (.8,.77,.7),.6)
-KEN=duz('kenar',(.02,.019,.02) if SY else (.7,.67,.6),.7);KAD=kadife('kadife',(.012,.012,.016) if SY else (.02,.02,.024));CEL=celik('celik',(.6,.61,.63),.24);KROM=celik('krom',(.8,.81,.83),.09);GOV=duz('govde',(.045,.075,.095),.35,doku=(60,.12,.01),Coat_Weight=.4,Coat_Roughness=.15);KOY=duz('koyu',(.02,.021,.023),.5);LAS=duz('lastik',(.018,.018,.019),.6);SUN=duz('sunger',(.75,.2,.04),.8,doku=(18,.5,.05));SAR=duz('sari',(.85,.5,.02),.4)
-n=N('bant');v=n('TexCoord').outputs['Object'];BANT=n.bag(Base_Color=(.012,.05,.042),Roughness=.55,Normal=n.kab(n('TexChecker',{'Vector':v,'Scale':3.}).outputs[1],.12,.02))
-# --- katlanan karton: dış yüz -z, iç yüz +z; duvarlar +z'ye katlanır ---
-TW=1.5
-def anahat(k):
-    L,W,H=k;x,y=L/2,W/2;return[(-x,-y-H),(x,-y-H),(x+TW,-y-H+.35),(x+TW,-y-.18),(x,-y-.04),(x+H,-y+.03),(x+H,y-.03),(x,y+.04),(x+TW,y+.18),(x+TW,y+H-.35),(x,y+H),(-x,y+H),(-x-TW,y+H-.35),(-x-TW,y+.18),(-x,y+.04),(-x-H,y-.03),(-x-H,-y+.03),(-x,-y-.04),(-x-TW,-y-.18),(-x-TW,-y-H+.35)]
-class Karton:
-    def __init__(s,par,k):
-        s.k=k;L,W,H=k;A,B=boy(k);x,y=L/2,W/2;s.kok=nes(par,None,KUT);mt=(MB[par],IC,KEN)
-        def yuz(ad,P,ust,yer): # P: açık karton düzleminde köşeler (saat yönü tersi)
-            n=len(P);v=[(a-yer[0],b-yer[1],0) for a,b in P]+[(a-yer[0],b-yer[1],-TH) for a,b in P];f=[tuple(range(n)),tuple(range(2*n-1,n-1,-1))]+[(i,i+n,(i+1)%n+n,(i+1)%n) for i in range(n)]
-            uv=[(a/A+.5,.5-b/B) for a,b in P]*2;me=ag(par+ad,v,f,uv,[1,0]+[2]*n);[me.materials.append(m) for m in mt];return me
-        def men(ust,P0,P1,yer): # kıvrım yerindeki yuvarlak sırt
-            a,b=Vector((*P0,0)),Vector((*P1,0));d=(b-a).normalized();q=Vector((-d.y,d.x,0));v=[];uv=[];f=[];m=14
-            for p in(a,b):
-                for i in range(m):t=2*PI*i/m;c=p+(q*math.cos(t)+Vector((0,0,1))*math.sin(t))*TH;v.append((c.x-yer[0],c.y-yer[1],c.z));uv.append((p.x/A+.5,.5-p.y/B))
-            f=[(i,(i+1)%m,(i+1)%m+m,i+m) for i in range(m)];me=ag(par+'men',v,f,uv,[0 if i>=m/2 else 1 for i in range(m)],True);[me.materials.append(o) for o in mt];return nes(par+'men',me,KUT,None,ust)
-        s.taban=nes(par+'taban',yuz('t',[(-x,-y),(x,-y),(x,y),(-x,y)],None,(0,0)),KUT,None,s.kok);s.u,s.b,s.d=[],[],[]
-        for i in(-1,1):
-            Y=i*y;P=[(-x,Y),(x,Y),(x,Y+i*H),(-x,Y+i*H)];P=P if i>0 else P[::-1];o=nes(par+'uz',yuz('u',P,None,(0,Y)),KUT,None,s.kok,(0,Y,0));s.u.append((o,i*PI/2));men(s.kok,(-x,Y),(x,Y),(0,0))
-            for j in(-1,1):
-                X=j*(x-TH*1.5);P=[(X,Y+i*.1),(X+j*TW,Y+i*.25),(X+j*TW,Y+i*(H-.35)),(X,Y+i*(H-.04))];P=P if i*j>0 else P[::-1];q=nes(par+'dil',yuz('d',P,None,(X,Y)),KUT,None,o,(X,0,0));s.d.append((q,-j*PI/2))
-        for j in(-1,1):
-            X=j*x;P=[(X,-y),(X+j*H,-y+.03),(X+j*H,y-.03),(X,y)];P=P if j>0 else P[::-1];o=nes(par+'kisa',yuz('k',P,None,(X,0)),KUT,None,s.kok,(X,0,0));s.b.append((o,-j*PI/2));men(s.kok,(X,-y),(X,y),(0,0))
-        TUM.extend([s.kok]+[o for o,_ in s.u+s.b+s.d])
-    def kat(s,u1,u2,d,b1,b2):
-        for (o,a),u in zip(s.u,(u1,u2)):o.rotation_euler=(a*u,0,0)
-        for o,a in s.d:o.rotation_euler=(0,a*d,0)
-        for (o,a),u in zip(s.b,(b1,b2)):o.rotation_euler=(0,a*u,0)
-KP,AL=Karton('kapak',KAPAK),Karton('alt',ALT)
+MB={'kapak':baski('kapak'),'alt':baski('alt')};KRT=duz('karton',(.74,.71,.64),.75,doku=(30,.2,.02));IC=duz('ic',(.012,.012,.014) if SY else (.8,.77,.7),.6)
+KEN=duz('kenar',(.02,.019,.02) if SY else (.7,.67,.6),.7);KAD=kadife('kadife',(.012,.012,.016) if SY else (.02,.02,.024))
+KP,AL=[Karton(p,k,(MB[p],IC,KEN)) for p,k in(('kapak',KAPAK),('alt',ALT))]
 YTK=kut('yatak',(ALT[0]-.35,ALT[1]-.35,.55),(0,0,.3),KAD,KUT,.16);TUM.append(YTK)
-# --- makine: +y'den gelir, kameraya (-y) doğru çıkar ---
-TY,TXA=(33.5,20.6),(0,0);YK,YA=4.7,-4.9 # tabakada kapak ve alt parçanın yeri
-def iki(par,k,yy):return[(x,-y+yy) for x,y in anahat(k)]
-def duzlem(ad,dis,del_,kal,mt,c,uv=False):
-    k=bpy.data.curves.new(ad,'CURVE');k.dimensions='2D';k.fill_mode='BOTH';k.extrude=kal/2;k.materials.append(mt)
-    for P in[dis]+del_:s=k.splines.new('POLY');s.points.add(len(P)-1);s.points.foreach_set('co',np.c_[np.array(P),np.zeros(len(P)),np.ones(len(P))].ravel());s.use_cyclic_u=True
-    return nes(ad,k,c)
-a,b=TY[0]/2,TY[1]/2;DIS=[(-a,-b),(a,-b),(a,b),(-a,b)];AN=[iki('kapak',KAPAK,YK),iki('alt',ALT,YA)]
-FAZ=duzlem('fazlalik',DIS,AN,TH,KRT,MAK);TAB=nes('tabaka',None,MAK)
-kut('tb',(TY[0],TY[1],TH),(0,0,-TH/2),KRT,MAK,.004,TAB)
-for par,k,yy in(('kapak',KAPAK,YK),('alt',ALT,YA)): # basılmamış tabakada yalnız baskı görünür
-    P=anahat(k);A,B=boy(k);me=ag('bs'+par,[(x,-y+yy,.004) for x,y in P],[tuple(range(len(P)))[::-1]],[(x/A+.5,.5-y/B) for x,y in P]);nes('bs',me,MAK,MB[par],TAB)
-TUM+=[FAZ,TAB]
-kut('masa',(40,24,5),(0,0,-2.62),CEL,MAK,.25);kut('kaide',(43,27,30),(0,0,-20.2),GOV,MAK,.8)
-PL=nes('plaka',None,MAK);TUM.append(PL);kut('pl',(40,24,3.4),(0,0,3.6),CEL,MAK,.25,PL);kut('pl2',(41.5,25,4.5),(0,0,7.6),GOV,MAK,.6,PL);kut('kalip',(37,22.4,.9),(0,0,1.5),duz('kontra',(.42,.25,.11),.55,doku=(8,.2,.03)),MAK,.05,PL)
-for A in AN: # kesim bıçağı + sünger
-    k=bpy.data.curves.new('bicak','CURVE');k.dimensions='2D';k.fill_mode='NONE';k.extrude=.55;k.materials.append(KROM);s=k.splines.new('POLY');s.points.add(len(A)-1);s.points.foreach_set('co',np.c_[np.array(A),np.zeros(len(A)),np.ones(len(A))].ravel());s.use_cyclic_u=True;nes('bicak',k,MAK,None,PL,(0,0,.56))
+# ===== kesim hattı: tabaka +y'den gelir, kameraya (-y) akar =====
+TY=(33.5,20.6);YK,YA=4.7,-4.9;a,b=TY[0]/2,TY[1]/2
+def tabaka():
+    e=nes('tabaka',None,MAK);kut('tb',(TY[0],TY[1],TH),(0,0,-TH/2),KRT,MAK,.004,e)
+    for par,k,yy in(('kapak',KAPAK,YK),('alt',ALT,YA)):
+        P=anahat(k);A,B=boy(k);nes('bs',ag('bs'+par,[(x,-y+yy,.004) for x,y in P],[tuple(range(len(P)))[::-1]],[(x/A+.5,.5-y/B) for x,y in P]),MAK,MB[par],e)
+    sil('tutucu',.42,36.5,(0,-b-.35,.25),KROM,MAK,'X',24,e)
+    for x in np.linspace(-15,15,9):kut('cene',(1.5,1.5,.5),(float(x),-b+.1,.42),SYH,MAK,.08,e)
+    TUM.append(e);return e
+TB=[tabaka() for _ in range(3)]
+def yassi(par,k): # kesilmiş, düz karton
+    P=[(x,-y) for x,y in anahat(k)][::-1];A,B=boy(k);n=len(P);v=[(x,y,TH) for x,y in P]+[(x,y,0) for x,y in P];me=ag('ya'+par,v,[tuple(range(n)),tuple(range(2*n-1,n-1,-1))]+[(i,i+n,(i+1)%n+n,(i+1)%n) for i in range(n)],[(x/A+.5,.5+y/B) for x,y in P]*2,[0,1]+[2]*n)
+    for m in(MB[par],IC,KRT):me.materials.append(m)
+    return me
+YS=[yassi('kapak',KAPAK),yassi('alt',ALT)];AKIS=[nes('akis',YS[i%2],MAK) for i in range(30)];TUM+=AKIS
+AN=[[(x,-y+YK) for x,y in anahat(KAPAK)],[(x,-y+YA) for x,y in anahat(ALT)]]
+KES_=nes('kesik',None,MAK);TUM.append(KES_);delikli('faz',dort(a,b),AN,TH,KRT,MAK,(0,0,-TH/2),KES_)
+for me,yy in zip(YS,(YK,YA)):nes('kp',me,MAK,None,KES_,(0,yy,-TH))
+sil('tutucu',.42,36.5,(0,-b-.35,.25),KROM,MAK,'X',24,KES_)
+# gövde: krem sac kabin, kapaklar, vidalar
+for s in(-1,1):
+    kut('kabin',(13,58,62),(s*28.2,20,-1),KREM,MAK,1.1)
+    for y in(4,23,40):
+        kut('kapi',(.5,15.5,34),(s*34.8,y,-6),KREM,MAK,.35);kut('kulp',(.9,.7,6),(s*35.4,y-5.5,0),SYH,MAK,.25)
+    kut('onkapi',(9.4,.5,30),(s*28.2,-9.2,-6),KREM,MAK,.35);kut('kulp',(.7,.9,5),(s*25,-9.7,0),SYH,MAK,.25);kut('uyari',(2.6,.12,2.3),(s*29,-9.5,15),SAR,MAK,.05)
+    for x in(-3.8,3.8):
+        for z in(-19,7):sil('v',.35,.3,(s*28.2+x,-9.5,z),KROM,MAK,'Y',6)
+    kut('ray',(1.1,64,2.6),(s*20.6,20,1.6),ALU,MAK,.15);dizi(kut('zincir',(.55,.9,.75),(s*19.4,-10,.35),CEL,MAK,.18),46,(0,1.35,0))
+    for y in(-10.6,10.6):sil('kolon',1.15,34,(s*18.6,y,8),KROM,MAK,'Z')
+    kut('ustray',(2.2,40,2.2),(s*20.6,-32,-1.1),ALU,MAK,.15);kut('ayak',(2.6,2.6,34),(s*20.6,-48,-19),ALU,MAK,.2)
+kut('ust',(70,31,17),(0,8,37),KREM,MAK,1.2);kut('ustserit',(70.2,.4,1.6),(0,-7.6,31),SYH,MAK,.05);kut('alt2',(46,58,26),(0,20,-22),SYH,MAK,.5);kut('masa',(38,23.5,5),(0,0,-2.62),CEL,MAK,.25)
+PL=nes('plaka',None,MAK);TUM.append(PL);kut('pl',(36,23.5,3.2),(0,0,3.6),CEL,MAK,.25,PL);kut('pl2',(35,22,4),(0,0,7.2),SYH,MAK,.4,PL);kut('kalip',(34.8,22.4,.9),(0,0,1.55),KONT,MAK,.05,PL)
+for x in(-12,-4,4,12):sil('cv',.75,.6,(x,-11.1,7.4),KROM,MAK,'Y',6,PL);kut('kelepce',(2.2,1.2,1.4),(x,-11.6,3.7),SYH,MAK,.15,PL)
+for A in AN:
+    k=bpy.data.curves.new('bicak','CURVE');k.dimensions='2D';k.fill_mode='NONE';k.extrude=.55;k.materials.append(KROM);s=k.splines.new('POLY');s.points.add(len(A)-1);s.points.foreach_set('co',np.c_[np.array(A),np.zeros(len(A)),np.ones(len(A))].ravel());s.use_cyclic_u=True;nes('bicak',k,MAK,None,PL,(0,0,.6))
 for yy,k in((YK,KAPAK),(YA,ALT)):
-    for x in np.arange(-10,11,5):kut('sun',(3.2,k[1]*.55,.75),(float(x),yy,.72),SUN,MAK,.12,PL)
-for x in(-19.2,19.2):
-    for y in(-10.6,10.6):sil('kolon',1.05,34,(x,y,8),KROM,MAK,'Z')
-kut('ust',(45,27,7),(0,0,25),GOV,MAK,.8)
-for x in(-22.6,22.6):kut('yan',(2.6,20,48),(x,3,3),GOV,MAK,.5)
-for x in(-23.95,23.95):
-    for z in(-6,4,14):sil('civ',.7,.5,(x,-3,z),KROM,MAK)
+    for x in np.arange(-10,11,5):kut('sun',(3.2,k[1]*.55,.75),(float(x),yy,.78),SUN,MAK,.12,PL)
+# giriş masası: kayışlar, miller, baskı tekerleri, mastarlar
+kut('gmasa',(38,56,1),(0,76.5,-1.4),ALU,MAK,.15)
+for i,x in enumerate((-14,-8.4,-2.8,2.8,8.4,14)):kut('kayis',(1.7,60,.5),(x,48,-.42),MVK if i%2 else BYK,MAK,.12)
+TEK=[]
+for y,z,rr in((52,2.05,2.),(61,2.05,2.)):
+    sil('mil',.55,40,(0,y,z),KROM,MAK)
+    for x in(-14,-8.4,-2.8,2.8,8.4,14):o=sil('teker',rr,1.5,(x,y,z),LAS,MAK);sil('gobek',.95,1.7,(x,y,z),ALU,MAK);TEK.append((o,rr));TUM.append(o)
+    for s in(-1,1):kut('yatak2',(1.8,3.4,5),(s*18.9,y,1.6),ALU,MAK,.25);sil('kol',.9,1.6,(s*18.9,y,5),SYH,MAK,'Z',10)
 MER=[]
-for z,r,mt,yon in((2.03,2.,LAS,1),(-2.08,2.,KROM,-1)):
-    for y in(17.5,24.5):o=sil('merdane',r,37,(0,y,z),mt,MAK);MER.append((o,yon/r));sil('mil',.7,45,(0,y,z),KROM,MAK);TUM.append(o)
-for y in(17.5,24.5):
-    for x in(-19.6,19.6):kut('yatk',(1.6,3.6,8.6),(x,y,0),SAR if x<0 else GOV,MAK,.3)
-kut('giris',(37,40,1),(0,48,-.6),CEL,MAK,.2);kut('bnt',(37.5,70,.5),(0,-48.2,-.34),BANT,MAK,.1);sil('bs1',1.4,37.5,(0,-13.6,-1.5),KROM,MAK)
-for x in(-19.6,19.6):kut('ray',(1.4,70,3.2),(x,-48.2,-.5),CEL,MAK,.25)
-kut('zemin',(400,400,1),(0,0,-36),duz('zem',(.05,.052,.055),.3,doku=(1.5,.1,.1)),MAK);kut('duvar',(400,1,200),(0,95,40),duz('dv',(.03,.036,.042),.8),MAK)
+for z,mt,yn in((1.95,KROM,1),(-2.,KROM,-1)):o=sil('merdane',1.9,37,(0,45,z),mt,MAK);MER.append((o,yn/1.9));TUM.append(o)
+for s in(-1,1):
+    for y in(56.5,70):sil('mastar',.5,9,(s*17.4,y,3.6),KROM,MAK,'Z');sil('topuz',1.1,1.5,(s*17.4,y,8),SYH,MAK,'Z',12)
+    sil('uzunmil',.45,34,(s*11.2,66,6.2),KROM,MAK,'Y')
+sil('capraz',.45,36,(0,70,6.2),KROM,MAK);sil('capraz',.45,36,(0,56.5,6.2),KROM,MAK)
+# ekran ve ikaz lambası
+E_=nes('ekran',None,MAK,None,None,(24,53,22),(-.25,0,-.55+PI));kut('ek',(12,1.6,8.4),(0,0,0),SYH,MAK,.4,E_);kut('cam',(10.4,.1,6.8),(0,-.85,0),isik('cam',(.03,.07,.13),1.2),MAK,.05,E_);sil('askı',.8,14,(0,.8,-9),ALU,MAK,'Z',20,E_)
+for i,(h,c) in enumerate(((3.2,(.05,.4,1.)),(4.6,(.05,.4,1.)),(2.4,(1.,.08,.05)),(4.,(.1,.8,.9)),(3.6,(.1,.8,.9)))):kut('cub',(1.1,.1,h),(-3.6+i*1.8,-.92,-2.6+h/2),isik('c%d'%i,c,4.),MAK,.02,E_)
+for i,c in enumerate(((.05,.9,.15),(1.,.6,.03),(1.,.05,.03))):sil('lamba',1.1,2.2,(30,0,48+i*2.4),isik('l%d'%i,c,5. if i==0 else .5),MAK,'Z',24)
+# çıkış bandı
+kut('bant',(38,62,.8),(0,-44.5,-.55),LAS,MAK,.3);BT=[]
+for y in(-13.2,-75):sil('bm',1.5,38,(0,y,-1.6),SYH,MAK)
+for y,z in((-13.8,5.2),(-19.5,6.4)):
+    sil('cm',.6,41,(0,y,z),KROM,MAK)
+    for s in(-1,1):kut('cmy',(1.4,2.4,z+2.5),(s*20.6,y,z/2),ALU,MAK,.2)
+for x in(-13,-6.5,0,6.5,13):kut('kulak',(1.2,8,.12),(x,-16.6,4.3),CEL,MAK,.03,None,(.42,0,0))
+CIKIS=[o for o in MAK.objects if o.name.split('.')[0] in('cm','cmy','kulak')] # kesim yakın planında önü kapatmasın
+kut('zemin',(500,500,1),(0,0,-37),duz('zem',(.2,.2,.19),.45,doku=(1.5,.12,.1)),MAK);kut('duvar',(500,1,220),(0,-150,60),duz('dv1',(.42,.42,.4),.8),MAK);kut('duvar',(500,1,220),(0,170,60),duz('dv2',(.42,.42,.4),.8),MAK)
+for x in(-60,0,60):kut('pencere',(34,.4,46),(x,168.5,60),isik('pn%d'%x,(.8,.9,1.),5.),MAK,.1)
+# ===== kurma kalıbı: piston kartonu çerçeveden aşağı iter, duvarlar kendiliğinden kalkar =====
+YF={'alt':-7.6,'kapak':6.6};G_=.42;DEL=[dort(k[0]/2+G_,k[1]/2+G_,0,YF[p]) for p,k in(('alt',ALT),('kapak',KAPAK))]
+delikli('tabla',dort(24,17),DEL,1.4,ALU,FRM,(0,0,-.76));kut('fgovde',(50,36,1),(0,0,-16),SYH,FRM,.2);PIS={}
+for s in(-1,1):kut('fyan',(3,36,34),(s*25.8,0,-17.5),KREM,FRM,.6);kut('fon2',(48,2.2,32),(0,s*18.4,-17.5),KREM,FRM,.6)
+for p,k in(('alt',ALT),('kapak',KAPAK)):
+    y0=YF[p];X,Y=k[0]/2+G_,k[1]/2+G_
+    for s in(-1,1):
+        sil('form',.32,k[0]-.6,(0,y0+s*(Y+.02),-.4),KROM,FRM,'X');sil('form',.32,k[1]-.6,(s*(X+.02),y0,-.4),KROM,FRM,'Y')
+        kut('mesnet',(3.4,3,1.3),(s*(X+6.6),y0,.66),SYH,FRM,.18);sil('mv',.5,.5,(s*(X+6.6)-.8,y0,1.5),KROM,FRM,'Z',6);sil('mv',.5,.5,(s*(X+6.6)+.8,y0,1.5),KROM,FRM,'Z',6)
+    e=nes('piston',None,FRM,None,None,(0,y0,0));PIS[p]=e;TUM.append(e);kut('blok',(k[0]-.5,k[1]-.5,3.2),(0,0,1.62),ALU,FRM,.12,e);kut('blok2',(k[0]-4,k[1]*.6,1.4),(0,0,3.9),SYH,FRM,.12,e);sil('kol2',.7,30,(0,0,19.5),KROM,FRM,'Z',32,e)
+    for x in(-7,7):sil('kilavuz',.45,30,(x,0,19.5),KROM,FRM,'Z',24,e)
+    for x in(-10,-3.4,3.4,10):sil('civata',.36,.35,(x,-k[1]*.0,4.7),KROM,FRM,'Z',6,e)
+    kut('kopru',(44,4.2,3.4),(0,y0,20),ALU,FRM,.2);sil('silindir',2.1,12,(0,y0,28),ALU,FRM,'Z',40);kut('sbas',(5,5,1.4),(0,y0,22.5),SYH,FRM,.2);kut('sbas',(5,5,1.4),(0,y0,34),SYH,FRM,.2)
+    for x in(-7,7):sil('burc',1.,4.4,(x,y0,20),KROM,FRM,'Z',32)
+    cizgi('hortum',[(2.6,y0-1.5,24+.0),(5,y0-2.5,24.5),(8,y0-2.6,27),(10,y0-1,32),(10.5,y0,42)],.32,MVK,FRM);cizgi('hortum',[(2.6,y0-1.5,33),(5,y0-2.5,33.2),(8.5,y0-2,35),(9.4,y0,42)],.32,SYH,FRM)
+    for s in(-1,1):kut('dikme',(2.6,3.4,24),(s*21.4,y0,9.4),SYH,FRM,.3)
+    kut('sensor',(1.2,1.2,2.4),(X+3.2,y0-2.2,1.25),SYH,FRM,.12);kut('led',(.3,.1,.3),(X+3.2,y0-2.85,1.9),isik('led'+p,(.1,1.,.15),12.),FRM,.02)
+kut('fzemin',(400,400,1),(0,0,-60),duz('fz',(.16,.16,.155),.5),FRM);kut('fduvar',(400,1,200),(0,120,30),duz('fd',(.34,.35,.34),.8),FRM)
+# ===== stüdyo ve ışık =====
 fon((.33,.25,.18) if SY else (.085,.135,.13))
-alan(MAK,(-40,-40,46),(0,-6,0),52000,20,30,(1,.93,.84));alan(MAK,(46,-30,24),(0,0,2),24000,8,34,(.72,.87,1));alan(MAK,(0,40,40),(0,10,0),30000,40,6,(1,.85,.65))
-for x in(-34,34):alan(MAK,(x,80,30),(0,0,0),30000,3,46,(.6,.82,1))
-KESIT=[(0,2,'yakin'),(2,3.4,'giris'),(3.4,5,'makine'),(5,7,'bant'),(7,20,'kur')]
-kes=lambda t:next(a for x,y,a in KESIT if x<=t<y or y==20)
-HK=boy(KAPAK);kz=ALT[2]+.09
-K_KUR=ari((7,0,1,8,86,-46,30,41),(10.6,0,2,7,74,-36,33,41),(12,0,2.5,3,60,-34,38,40),(14.6,0,1,2,52,-31,45,39),(16.4,0,.5,2.6,56,-35,31,39),(18.2,0,0,2,56,-40,39,38),(20,0,0,2,55,-42,45,38))
-def otur(kapali):
-    AL.kat(1,1,1,1,1);AL.kok.location=(0,0,TH);AL.kok.rotation_euler=(0,0,0);KP.kat(1,1,1,1,1);KP.kok.location=(0,0,kz+TH);KP.kok.rotation_euler=(PI,0,0);YTK.location=(0,0,TH+.3)
+alan(MAK,(-50,-46,60),(0,-6,0),66000,26,36,(1,.96,.9));alan(MAK,(56,-20,46),(0,10,0),42000,12,40,(.85,.93,1));alan(MAK,(0,64,58),(0,40,0),52000,50,10,(1,.97,.92));alan(MAK,(0,-40,64),(0,-40,0),42000,30,40,(.95,.98,1));alan(MAK,(-14,-24,16),(0,0,2),5200,16,3,(1,.97,.92))
+alan(FRM,(-40,-40,52),(0,0,0),42000,20,30,(1,.95,.88));alan(FRM,(46,-24,34),(0,0,0),17000,8,34,(.82,.92,1));alan(FRM,(0,50,46),(0,0,4),20000,40,8,(1,.97,.92))
+KESIT=[(0,2,'yakin'),(2,3.6,'giris'),(3.6,5.3,'makine'),(5.3,7.1,'bant'),(7.1,9.9,'form'),(9.9,20,'kur')];kes=lambda t:next(a for x,y,a in KESIT if x<=t<y or y==20);kz=ALT[2]+.09
+K_KUR=ari((9.9,0,2,6.5,76,-40,33,41),(11.8,0,2.5,3.4,62,-34,38,40),(14.6,0,1.6,2,60,-31,45,39),(16.4,0,.5,2.6,56,-35,31,39),(18.2,0,0,2,56,-40,39,38),(20,0,0,2,60,-42,45,38))
+def form(par,k,Kx,g,t): # piston ve kartonun konumu
+    H=k[2];D=H+.7;ini=ss(7.45+g,8.25+g,t);cik=ss(8.4+g,9.3+g,t);zp=lerp(8.5,-D,ini) if t<8.4+g else lerp(-D,8.8,cik)
+    d=max(0.,-zp) if t<8.4+g else D;PIS[par].location=(0,YF[par],zp);u=math.atan2(d,G_)/(PI/2) if d>0 else 0.
+    kald=min(-D+(8.8+D)*ss(8.55+g,9.6+g,t),.12) if t>8.4+g else -d
+    Kx.kok.location=(0,YF[par],kald);Kx.kok.rotation_euler=(0,0,0);Kx.kat(u,u,cl(u*1.6-.6)*.97,u*.985,u*.985)
 def poz(t,sh):
-    for o in(FAZ,TAB):o.hide_render=True
-    AL.kok.rotation_euler=(PI,0,0);KP.kok.rotation_euler=(PI,0,0);gor=lambda c,v:setattr(c,'hide_render',not v)
-    gor(MAK,sh in('giris','makine','bant'));gor(STU,sh in('yakin','kur'));gor(KUT,True);ic=sh=='kur';YTK.hide_render=not ic
+    for o in KUT.objects:o.hide_render=False
+    for c,v in((MAK,sh in('giris','makine','bant')),(STU,sh in('yakin','kur')),(FRM,sh=='form'),(KUT,sh in('yakin','kur','form'))):c.hide_render=not v
+    ic=sh=='kur';YTK.hide_render=not(ic and t>11.65)
     for o in[IPL,IPK]+[o for o,_,_ in YAT]:o.hide_render=not(ic and t>11.9)
     SUP.location=(0,0,14)
+    for o in AKIS:o.hide_render=sh!='bant'
+    goster(E_,sh!='makine')
+    for o in CIKIS:o.hide_render=sh=='makine'
+    goster(KES_,sh=='makine' and T0[0]>=4.62)
     if sh=='yakin':
-        otur(1);u=t/2;bak((10.2-1.6*u,-1.9,2.1),15.5-1.2*u,-38-7*u,21,33,.02);kart((0,0,0,0,-42,21));SUP.location=(lerp(19,4,ss(.05,1.95,t)),-3,9);SUP.rotation_euler=(-.25,0,0)
-    elif sh in('giris','makine'):
-        y=42-31*(t-2)/1.4 if t<3.4 else lerp(3,0,ss(3.2,3.6,t));kp=lerp(9.5,0,ss(3.5,4.15,t))+9.5*ss(4.3,5.2,t);PL.location=(0,0,kp);once=t<4.22
-        for o,h in MER:o.rotation_euler=(-(33-y)*h,0,0)
-        TAB.location=(0,y,0);TAB.hide_render=not once;FAZ.location=(0,0,-TH/2);FAZ.hide_render=once
-        for P,yy in((KP,YK),(AL,YA)):P.kok.location=(0,yy,-TH);P.kat(0,0,0,0,0)
-        for o in KUT.objects:
-            if o.type=='MESH' and o.name.startswith(('kapak','alt')):o.hide_render=once
-        a=(t-2)/1.4;b=(t-3.4)/1.6;bak((1,22,1.5),lerp(60,54,a),lerp(52,58,a),lerp(25,22,a),40,.012,4) if sh=='giris' else bak((0,-3,3.5),lerp(88,78,b),lerp(-119,-113,b),lerp(17,20,b),42,.008,8)
+        AL.kat(1,1,1,1,1);AL.kok.location=(0,0,TH);AL.kok.rotation_euler=(0,0,0);KP.kat(1,1,1,1,1);KP.kok.location=(0,0,kz+TH);KP.kok.rotation_euler=(PI,0,0)
+        u=t/2;bak((10.2-1.6*u,-1.9,2.1),15.5-1.2*u,-38-7*u,21,33,.02);kart((0,0,0,0,-42,21));SUP.location=(lerp(19,4,ss(.05,1.95,t)),-3,9);SUP.rotation_euler=(-.25,0,0)
+    elif sh=='giris':
+        for i,e in enumerate(TB):e.location=(0,58+i*27-(t-2)*21,0);goster(e,True)
+        for o,h in TEK:o.rotation_euler=((t-2)*21/h,0,0)
+        for o,h in MER:o.rotation_euler=((t-2)*21*h,0,0)
+        PL.location=(0,0,9.5);u=(t-2)/1.6;bak((lerp(-2,2,u),lerp(57,53,u),2),lerp(56,50,u),lerp(118,110,u),lerp(31,27,u),42,.012,3)
+    elif sh=='makine':
+        y=lerp(26,0,ss(3.35,4.,t));kp=lerp(9.5,0,ss(3.95,4.5,t))+9.5*ss(4.66,5.2,t);PL.location=(0,0,kp);TB[0].location=(0,y,0);goster(TB[0],T0[0]<4.62);goster(TB[1],False);goster(TB[2],False);KES_.location=(0,0,0)
+        u=(t-3.6)/1.7;bak((lerp(2,0,u),-7,lerp(6.5,3.5,ss(.55,1,u))),lerp(58,50,u),lerp(-111,-101,u),lerp(13,30,ss(.5,1,u)),40,.007,3)
     elif sh=='bant':
-        y=lerp(-13,-40,(t-5)/2);PL.location=(0,0,9.5);r=ss(5.35,6.9,t);FAZ.hide_render=False;FAZ.location=(0,lerp(y,-13,ss(5,5.9,t)),-TH/2+.02+r*5);FAZ.rotation_euler=(-.12*r,0,0)
-        for P,yy in((KP,YK),(AL,YA)):P.kok.location=(0,y+yy,-TH);P.kat(0,0,0,0,0)
-        b=(t-5)/2;bak((0,y*.8-3,1),lerp(82,74,b),lerp(-62,-55,b),lerp(33,38,b),41,.008)
+        for e in TB:goster(e,False)
+        PL.location=(0,0,9.5);q=(t-5.3)*15
+        for i,o in enumerate(AKIS):y=-9+i*7.4-q-46;o.hide_render=y>12;o.location=(.25*math.sin(i*2.3),y,.09);o.rotation_euler=(-.012,0,.012*math.sin(i*1.7))
+        u=(t-5.3)/1.8;bak((lerp(1,-1,u),lerp(-30,-34,u),1),lerp(72,64,u),lerp(-66,-58,u),lerp(34,40,u),42,.009)
+    elif sh=='form':
+        form('alt',ALT,AL,0,t);form('kapak',KAPAK,KP,.35,t);u=(t-7.1)/2.8;bak((lerp(1,-1,u),-1,lerp(3.4,2,u)),lerp(78,68,u),lerp(-66,-54,u),lerp(33,40,u),42,.008)
     else:
-        # iki parça havada döner ve katlanır; alt parça masaya, kapak arkaya
-        d=ss(7.1,8.5,t);iner=ss(10.6,11.8,t);sal=1-ss(10.4,11.8,t)
-        AL.kok.location=(0,lerp(-4.2,0,ss(9.4,11.8,t)),lerp(lerp(6.6,7.2,d),TH,iner)+.18*math.sin(t*1.7)*sal);AL.kok.rotation_euler=(PI*(1-d)+.05*math.sin(t*1.3)*sal,.05*math.sin(t*1.1+1)*sal,.06*math.sin(t*.8)*sal)
-        AL.kat(ss(8.3,9.1,t),ss(8.55,9.35,t),ss(9.05,9.7,t),ss(9.6,10.3,t),ss(9.75,10.45,t))
-        KP.kat(ss(8.6,9.4,t),ss(8.85,9.65,t),ss(9.35,10,t),ss(9.9,10.6,t),ss(10.05,10.75,t))
-        g=ss(14.7,16,t);ini=ss(15.7,17,t);aca=1-ss(14.9,16.4,t);yer=ss(10.7,12.1,t)
-        KP.kok.location=(0,lerp(lerp(5.8,8.6,yer),0,g),lerp(lerp(lerp(10.5,11.2,d),4.6,yer)+3.4*math.sin(PI*ss(14.7,17,t))*.9,kz+TH,ini)+.18*math.sin(t*1.5+2)*(1-ss(14.8,16.4,t)));KP.kok.rotation_euler=(PI+.45*yer*aca+.05*math.sin(t*1.2+2)*sal,.04*math.sin(t+.5)*sal,0)
-        YTK.location=(0,0,TH+.3+13*(1-ss(11.7,12.9,t)));YTK.hide_render=t<11.65
-        tesbih(TH+.02+17*(1-ss(12.4,14.5,t)),1-ss(12.9,14.7,t),t)
+        iner=ss(10.3,11.5,t);sal=1-ss(10.1,11.5,t);AL.kat(1,1,1,1,1);KP.kat(1,1,1,1,1)
+        AL.kok.location=(0,0,lerp(6.,TH,iner)+.18*math.sin(t*1.7)*sal);AL.kok.rotation_euler=(.05*math.sin(t*1.3)*sal,.05*math.sin(t*1.1+1)*sal,.06*math.sin(t*.8)*sal)
+        g=ss(14.7,16,t);ini=ss(15.7,17,t);aca=1-ss(14.9,16.4,t);yer=ss(10.2,11.7,t)
+        KP.kok.location=(0,lerp(lerp(7.4,9.4,yer),0,g),lerp(lerp(9.5,4.6,yer)+3.4*math.sin(PI*ss(14.7,17,t))*.9,kz+TH,ini)+.18*math.sin(t*1.5+2)*(1-ss(14.8,16.4,t)));KP.kok.rotation_euler=(PI+.45*yer*aca+.05*math.sin(t*1.2+2)*sal,.04*math.sin(t+.5)*sal,0)
+        YTK.location=(0,0,TH+.3+13*(1-ss(11.7,12.9,t)));tesbih(TH+.02+17*(1-ss(12.4,14.5,t)),1-ss(12.9,14.7,t),t)
         SUP.location=(lerp(-26,26,ss(17.6,19.8,t)),-3,11);SUP.rotation_euler=(-.2,0,0);k=K_KUR(t);bak(k[:3],*k[3:],.009);kart(k)
-basla(poz,kes)
+grupla('alt',AL.kok);grupla('kapak',KP.kok);grupla('yatak',YTK);grupla('tesbih',*[o for o,_,_ in YAT]);grupla('piston',*PIS.values());grupla('plaka',PL);grupla('tabaka',*TB)
+basla(poz,kes,muaf=[('yatak','alt')])
