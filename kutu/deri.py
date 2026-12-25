@@ -102,12 +102,12 @@ def poz(t,sh):
         u=ss(4.7+g,5.9+g,T_);z0=0 if yn<0 else HL;Kx.kok.location=(-62*(1-ss(4.55,5.5,T_)),0,-2.4*(1-ss(5.3,5.95,T_))) if yn<0 else (0,-W/2,z0+44*(1-u));Kx.kok.rotation_euler=(0 if yn<0 else PI,0,0)
         Kx.kat(ss(6+g,6.9+g,T_),ss(6.2+g,7.1+g,T_),ss(6.8+g,7.4+g,T_),ss(7.2+g,8+g,T_),ss(7.35+g,8.15+g,T_));kivir(U,ss(7.9+g,8.7+g,T_)*.985)
     gz('altderi',T_>4.5);gz('kapakderi',T_>4.5);gz('dudak',T_>4.5);DIK.hide_render=T_<8.5;DIK.location=(0,-W/2,HL+TH-.07+.09*ss(8.55,9.1,T_))
-    u=ss(9.2,10.5,T_);AST.location=(0,0,T+13*(1-u));gz('as',T_>9.1);gz('ay',T_>9.1)
-    gz('a2',T_>9.1);gz('kose',T_>9.1) # kapak astarı baskı çekiminde takılmış olur, kapak açılınca görünür
+    u=ss(9.2,10.5,T_);AST.location=(0,0,T+13*(1-u));gz('as',T_>9.14);gz('ay',T_>9.14)
+    gz('a2',T_>9.14);gz('kose',T_>9.14) # kapak astarı baskı çekiminde takılmış olur, kapak açılınca görünür
     u=ss(9.7,10.7,T_)
     for e,i in zip(MEN,(-1,1)):e.location=(i*48*(1-u),0,0)
-    gz('mil',T_>9.1);gz('yap',T_>9.1);u=ss(12.,13.3,T_);MN.location=(0,-46*(1-u),1.5*(1-u));MU.location=(0,-43*(1-u),-13*(1-u))
-    for a in('m1','m2','kanca','km','kk','ku','vida'):gz(a,T_>(9.1 if a=='vida' else 11.95))
+    gz('mil',T_>9.14);gz('yap',T_>9.14);u=ss(12.,13.3,T_);MN.location=(0,-46*(1-u),1.5*(1-u));MU.location=(0,-43*(1-u),-13*(1-u))
+    for a in('m1','m2','kanca','km','kk','ku','vida'):gz(a,T_>(9.14 if a=='vida' else 11.95))
     goster(MN,T_>11.95);goster(MU,T_>11.95)
     KOL.rotation_euler=(lerp(2.35,0,ss(17.05,17.65,T_)),0,0)
     if tg:tesbih(TH+T+1.1-.62+46*(1-ss(13,15.1,T_)),1-ss(13.6,15.25,T_),T_)

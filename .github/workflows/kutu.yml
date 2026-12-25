@@ -39,4 +39,4 @@ jobs:
       - working-directory: kutu
         run: |
           pip install -q pillow; command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null)
-          export GH_TOKEN=${{ github.token }}; python3 topla.py; git config user.name kutu; git config user.email actions@github.com; git add cikti; git commit -qm "Çizim çıktısı"; for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && break; sleep 5; done
+          export GH_TOKEN=${{ github.token }}; python3 topla.py; git config user.name kutu; git config user.email actions@github.com; git add cikti; git commit -qm "Çizim çıktısı"; for i in 1 2 3 4 5; do git pull -q --rebase -X theirs && git push -q && exit 0; sleep 5; done; exit 1

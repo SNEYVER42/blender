@@ -8,7 +8,7 @@ def damga(im): # ortada büyük çapraz NUMUNE
     k=im.width/1080;f=ImageFont.truetype('Montserrat.ttf',round(270*k));f.set_variation_by_axes([800]);w=round(1500*k);y=Image.new('L',(w,w),0);d=ImageDraw.Draw(y);ar=14*k;G=[f.getlength(q) for q in 'NUMUNE'];x=(w-sum(G)-ar*5)/2
     for q,b in zip('NUMUNE',G):d.text((x,w/2),q,font=f,anchor='lm',fill=255);x+=b+ar
     m=Image.new('L',im.size,0);y=y.rotate(52,Image.BICUBIC);m.paste(y,((im.width-w)//2,(im.height-w)//2))
-    for z,a,c in((m.filter(ImageFilter.GaussianBlur(10*k)),.3,(0,0,0)),(m,.36,(255,255,255))):im.paste(c,(0,0),z.point(lambda v:round(v*a)))
+    for z,a,c in((m.filter(ImageFilter.GaussianBlur(10*k)),.18,(0,0,0)),(m,.45,(225,12,18))):im.paste(c,(0,0),z.point(lambda v:round(v*a)))
     return im
 def yazi(im,t,sahne='karton'):
     k=im.width/1080;im=damga(im.convert('RGBA'));o=Image.new('RGBA',im.size,(0,0,0,0));g=Image.new('RGBA',im.size,(0,0,0,0));d,e=ImageDraw.Draw(o),ImageDraw.Draw(g)
