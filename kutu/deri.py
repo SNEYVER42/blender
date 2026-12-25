@@ -95,22 +95,22 @@ def poz(t,sh):
     for o in[IPL,IPK]+[o for o,_,_ in YAT]:o.hide_render=not tg
     sal=1-ss(9.6,11.4,T_)
     GOV.location=(0,0,TH+4.*(1-ss(8.6,10.,T_))+.15*math.sin(T_*1.5)*sal);GOV.rotation_euler=(.03*math.sin(T_*1.1)*sal,.03*math.sin(T_*.9+1)*sal,0)
-    b=ss(10.7,12.1,T_);kp=ss(15.4,17.,T_);s0=Vector((0,W/2+13.5,5.2+.18*math.sin(T_*1.3+2)));aci=lerp(lerp(.16,ACIK,b),0,kp);s1=Vector((0,W/2+MO*(1-math.cos(aci)),H+.14-MO*math.sin(aci)))+Vector(GOV.location);LID.location=s0.lerp(s1,b)+Vector((0,0,2.5*math.sin(PI*b)));LID.rotation_euler=(aci,0,0)
+    b=ss(10.7,12.1,T_);kp=ss(15.4,17.,T_);s0=Vector((0,W/2+14.1,5.2+.18*math.sin(T_*1.3+2)));aci=lerp(lerp(.16,ACIK,b),0,kp);s1=Vector((0,W/2+MO*(1-math.cos(aci)),H+.14-MO*math.sin(aci)))+Vector(GOV.location);LID.location=s0.lerp(s1,b)+Vector((0,0,2.5*math.sin(PI*b)));LID.rotation_euler=(aci,0,0)
     for R,g in((P1,0),(P2,.5)):
         for n,(o,p,d) in enumerate(R):u=ss(1.7+g+n*.28,2.9+g+n*.28,T_);o.location=p+d*(1-u)
     for Kx,U,g,yn in((DA,U1,0,-1),(DK,U2,.35,1)):
-        u=ss(4.7+g,5.9+g,T_);z0=0 if yn<0 else HL;Kx.kok.location=(0,0 if yn<0 else -W/2,z0+yn*9*(1-u));Kx.kok.rotation_euler=(0 if yn<0 else PI,0,0)
+        u=ss(4.7+g,5.9+g,T_);z0=0 if yn<0 else HL;Kx.kok.location=(-62*(1-ss(4.55,5.5,T_)),0,-2.4*(1-ss(5.3,5.95,T_))) if yn<0 else (0,-W/2,z0+44*(1-u));Kx.kok.rotation_euler=(0 if yn<0 else PI,0,0)
         Kx.kat(ss(6+g,6.9+g,T_),ss(6.2+g,7.1+g,T_),ss(6.8+g,7.4+g,T_),ss(7.2+g,8+g,T_),ss(7.35+g,8.15+g,T_));kivir(U,ss(7.9+g,8.7+g,T_)*.985)
-    gz('altderi',T_>4.72);gz('kapakderi',T_>5.07);gz('dudak',T_>7.6);DIK.hide_render=T_<8.5;DIK.location=(0,-W/2,HL+TH-.07+.09*ss(8.55,9.1,T_))
+    gz('altderi',T_>4.5);gz('kapakderi',T_>4.5);gz('dudak',T_>4.5);DIK.hide_render=T_<8.5;DIK.location=(0,-W/2,HL+TH-.07+.09*ss(8.55,9.1,T_))
     u=ss(9.2,10.5,T_);AST.location=(0,0,T+13*(1-u));gz('as',T_>9.1);gz('ay',T_>9.1)
-    u=ss(11.7,12.8,T_);AS2.location=(0,0,-11*(1-u));gz('a2',T_>11.65);gz('kose',T_>11.65)
+    gz('a2',T_>9.1);gz('kose',T_>9.1) # kapak astarı baskı çekiminde takılmış olur, kapak açılınca görünür
     u=ss(9.7,10.7,T_)
-    for e in MEN:e.location=(0,7*(1-u),0)
-    gz('mil',T_>9.6);gz('yap',T_>9.6);u=ss(12.1,13.1,T_);MN.location=(0,-9*(1-u),1.5*(1-u));MU.location=(0,-7*(1-u),-7*(1-u))
-    for a in('m1','m2','kanca','km','kk','ku','vida'):gz(a,T_>(9.6 if a=='vida' else 12.05))
-    goster(MN,T_>12.05);goster(MU,T_>12.05)
+    for e,i in zip(MEN,(-1,1)):e.location=(i*48*(1-u),0,0)
+    gz('mil',T_>9.1);gz('yap',T_>9.1);u=ss(12.,13.3,T_);MN.location=(0,-46*(1-u),1.5*(1-u));MU.location=(0,-43*(1-u),-13*(1-u))
+    for a in('m1','m2','kanca','km','kk','ku','vida'):gz(a,T_>(9.1 if a=='vida' else 11.95))
+    goster(MN,T_>11.95);goster(MU,T_>11.95)
     KOL.rotation_euler=(lerp(2.35,0,ss(17.05,17.65,T_)),0,0)
-    if tg:tesbih(TH+T+1.1-.62+17*(1-ss(13.2,15.1,T_)),1-ss(13.6,15.25,T_),T_)
+    if tg:tesbih(TH+T+1.1-.62+46*(1-ss(13,15.1,T_)),1-ss(13.6,15.25,T_),T_)
     if bs:
         goster(GOV,False);LID.location=(0,W/2,.0);LID.rotation_euler=(0,0,0);BAS.location=(0,0,lerp(8.2,ZK-.42,ss(8.55,9.15,t))+(8.2-ZK+.42)*ss(9.5,10.3,t))
         u=(t-8.4)/2;bak((lerp(1.5,-.5,u),0,lerp(6,2.4,ss(0,1,u))),lerp(62,50,u),lerp(-74,-60,u),lerp(13,37,ss(.45,1,u)),40,.008)

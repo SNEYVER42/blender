@@ -106,8 +106,8 @@ def form(par,k,Kx,g,t): # piston ve kartonun konumu
 def poz(t,sh):
     for o in KUT.objects:o.hide_render=False
     for c,v in((MAK,sh in('giris','makine','bant')),(STU,sh in('yakin','kur')),(FRM,sh=='form'),(KUT,sh in('yakin','kur','form'))):c.hide_render=not v
-    ic=sh=='kur';YTK.hide_render=not(ic and t>11.65)
-    for o in[IPL,IPK]+[o for o,_,_ in YAT]:o.hide_render=not(ic and t>11.9)
+    ic=sh=='kur';YTK.hide_render=not(ic and t>11.2)
+    for o in[IPL,IPK]+[o for o,_,_ in YAT]:o.hide_render=not(ic and t>12.1)
     SUP.location=(0,0,14)
     for o in AKIS:o.hide_render=sh!='bant'
     goster(E_,sh!='makine')
@@ -136,7 +136,7 @@ def poz(t,sh):
         AL.kok.location=(0,0,lerp(6.,TH,iner)+.18*math.sin(t*1.7)*sal);AL.kok.rotation_euler=(.05*math.sin(t*1.3)*sal,.05*math.sin(t*1.1+1)*sal,.06*math.sin(t*.8)*sal)
         g=ss(14.7,16,t);ini=ss(15.7,17,t);aca=1-ss(14.9,16.4,t);yer=ss(10.2,11.7,t)
         KP.kok.location=(0,lerp(lerp(7.4,9.4,yer),0,g),lerp(lerp(9.5,4.6,yer)+3.4*math.sin(PI*ss(14.7,17,t))*.9,kz+TH,ini)+.18*math.sin(t*1.5+2)*(1-ss(14.8,16.4,t)));KP.kok.rotation_euler=(PI+.45*yer*aca+.05*math.sin(t*1.2+2)*sal,.04*math.sin(t+.5)*sal,0)
-        YTK.location=(0,0,TH+.3+13*(1-ss(11.7,12.9,t)));tesbih(TH+.02+17*(1-ss(12.4,14.5,t)),1-ss(12.9,14.7,t),t)
+        YTK.location=(0,0,TH+.3+44*(1-ss(11.3,12.9,t)));tesbih(TH+.02+46*(1-ss(12.2,14.5,t)),1-ss(12.9,14.7,t),t)
         SUP.location=(lerp(-26,26,ss(17.6,19.8,t)),-3,11);SUP.rotation_euler=(-.2,0,0);k=K_KUR(t);bak(k[:3],*k[3:],.009);kart(k)
 grupla('alt',AL.kok);grupla('kapak',KP.kok);grupla('yatak',YTK);grupla('tesbih',*[o for o,_,_ in YAT]);grupla('piston',*PIS.values());grupla('plaka',PL);grupla('tabaka',*TB)
 basla(poz,kes,muaf=[('yatak','alt')])

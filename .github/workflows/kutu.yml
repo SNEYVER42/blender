@@ -1,7 +1,7 @@
 # kutu/is.json değişince çizer; sonuç kutu/cikti/ altına gelir
 name: kutu
 on: {push: {branches: [main], paths: ['kutu/is.json']}}
-permissions: {contents: write}
+permissions: {contents: write, actions: read}
 jobs:
   plan:
     runs-on: ubuntu-latest
@@ -39,4 +39,4 @@ jobs:
       - working-directory: kutu
         run: |
           pip install -q pillow; command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null)
-          python3 topla.py; git config user.name kutu; git config user.email actions@github.com; git add cikti; git commit -qm "Çizim çıktısı"; for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && break; sleep 5; done
+          export GH_TOKEN=${{ github.token }}; python3 topla.py; git config user.name kutu; git config user.email actions@github.com; git add cikti; git commit -qm "Çizim çıktısı"; for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && break; sleep 5; done

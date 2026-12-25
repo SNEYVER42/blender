@@ -77,7 +77,7 @@ def poz(t,sh):
     lz=sh in('lazer','levha')
     for c,v in((MAK,lz),(STU,not lz)):c.hide_render=not v
     for o in KUT.objects:o.hide_render=False
-    ic=sh=='kur' and 12.4<t;PED.hide_render=lz or(sh=='kur' and t<11.55)
+    ic=sh=='kur' and 12.4<t;PED.hide_render=lz or(sh=='kur' and t<11.2)
     for o in[IPL,IPK]+[o for o,_,_ in YAT]:o.hide_render=not(ic and t<17.3)
     if lz:
         s=kes_s(t);x,y=nk(s);ac=T0[0]<6.1;g=ss(6.15,6.9,t);GNT.location=(0,lerp(y,23,g),0);KF.location=(lerp(x,20,g),0,0);goster(IS,ac);PLO.hide_render=not ac;pl.energy=900*(.8+.2*math.sin(T0[0]*97))
@@ -92,10 +92,10 @@ def poz(t,sh):
     son=sh=='yakin' or t>17
     for k,y in YER.items():
         d,b=ACI[k];u=1. if son else ss(b,b+1.1,t);o=PR[k];o.rotation_quaternion=YON[k];o.location=Vector(y)+Vector(d)*(1-u)+Vector((0,0,Z0))
-    PED.location=(0,0,Z0+T+.26+11*(1-(1. if son else ss(11.6,12.6,t))))
+    PED.location=(0,0,Z0+T+.26+44*(1-(1. if son else ss(11.3,12.7,t))))
     g=1. if son else ss(15,16.2,t);ini=1. if son else ss(15.9,17,t);yk=0 if son else 3.6*math.sin(PI*ss(15,17,t));y=lerp(10,0,g);z=lerp(4.6+.15*math.sin(t*1.4),HB+T/2,ini)+yk+Z0;ya=0. if son else .2*(1-ss(15.2,16.4,t))
     q=Euler((ya,0,0)).to_quaternion();PR['kapak'].location=(0,y,z);v=1. if son else ss(11.,12.1,t);PR['kapak'].rotation_quaternion=q;PR['ic'].rotation_quaternion=q;PR['ic'].location=Vector((0,y,z))+q@Vector((0,0,-T-3.4*(1-v)))
-    if ic:tesbih(Z0+T+.51-.62+15*(1-ss(12.7,14.6,t)),1-ss(13.1,14.8,t),t)
+    if ic:tesbih(Z0+T+.51-.62+46*(1-ss(12.5,14.6,t)),1-ss(13.1,14.8,t),t)
     if sh=='yakin':u=t/2;bak((9.6-1.8*u,-W/2+.4,2.2),17-1.3*u,-36-8*u,24,33,.02);kart((0,0,0,0,-40,24));SUP.location=(lerp(19,3,ss(.05,1.95,t)),-6,9);SUP.rotation_euler=(-.4,0,0)
     else:k=K(t);bak(k[:3],*k[3:],.009);kart(k);SUP.location=(lerp(-26,26,ss(17.4,19.6,t)),-3,11);SUP.rotation_euler=(-.2,0,0)
 for k,o in PR.items():grupla(k,o)
