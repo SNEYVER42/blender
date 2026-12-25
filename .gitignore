@@ -1,0 +1,7 @@
+__pycache__/
+*.png
+!tesbih/maske.png
+bl/
+par/
+yz*/
+desen.jpg

@@ -1,0 +1,18 @@
+# çizilen kareleri yazılarla birleştirir: deneme → tek görsel, tam → video
+import json,glob,os,subprocess
+from multiprocessing import Pool
+from PIL import Image
+from yazi import yazi
+J=json.load(open('is.json'));os.makedirs('cikti',exist_ok=True)
+def bir(a):
+    f,o,ad,boy=a;i=int(os.path.basename(f)[:4]);im=Image.open(f).convert('RGB');yazi(im.resize(boy,Image.LANCZOS),i/30,ad).save(f'{o}/{i:04d}.png')
+if __name__=='__main__':
+    for n,j in enumerate(J):
+        F=sorted(glob.glob(f'par/k-{n}-*/*.png'),key=os.path.basename);ad=f"{j['sahne']}_{j['tip']}";tam=j['kare']=='tam';o=f'yz{n}';os.makedirs(o,exist_ok=True)
+        ist=set(range(600)) if tam else {int(x) for x in j['kare'].split(',')};var={int(os.path.basename(f)[:4]) for f in F};assert ist<=var,f'{ad} eksik kare: {sorted(ist-var)[:20]}'
+        Pool().map(bir,[(f,o,j['sahne'],(1440,2560) if tam else (540,960)) for f in F]);G=sorted(glob.glob(o+'/*.png'))
+        if tam:subprocess.run(['ffmpeg','-y','-loglevel','error','-framerate','30','-i',o+'/%04d.png','-vf','scale=out_range=tv:out_color_matrix=bt709,format=yuv420p','-c:v','libx264','-crf','15','-preset','slow','-color_range','tv','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-movflags','+faststart',f'cikti/{ad}.mp4'],check=True)
+        else:
+            s=min(5,len(G));S=Image.new('RGB',(540*s,960*-(-len(G)//s)))
+            for i,g in enumerate(G):S.paste(Image.open(g),(i%s*540,i//s*960))
+            S.save(f'cikti/{ad}_deneme.jpg',quality=92)
