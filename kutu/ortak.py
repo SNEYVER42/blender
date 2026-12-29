@@ -193,10 +193,10 @@ def ciz(i,cik,poz,kes):
 def goster(k,v): # nesneyi bütün alt parçalarıyla göster/gizle
     k.hide_render=not v
     for c in k.children:goster(c,v)
-def tara(poz,kes,muaf): # her karede birbirine giren parçaları bulur; temas sayılmaz (0,06 cm pay)
+def tara(poz,kes,muaf,sure=600): # her karede birbirine giren parçaları bulur; temas sayılmaz (0,06 cm pay)
     from mathutils.bvhtree import BVHTree
     kac={}
-    for i in range(0,600,3):
+    for i in range(0,sure,3):
         t=i/30;T0[0]=t;poz(t,kes(t));bpy.context.view_layer.update();G=[]
         for o in bpy.data.objects:
             if o.type!='MESH' or o.hide_render or any(c.hide_render for c in o.users_collection) or not o.get('grup'):continue
@@ -213,9 +213,9 @@ def grupla(ad,*K):
     for k in K:
         if k.type=='MESH':k['grup']=ad
         grupla(ad,*k.children)
-def basla(poz,kes=lambda t:None,muaf=()):
-    if KR=='tara':return tara(poz,kes,{frozenset(m) for m in muaf})
-    if '/' in KR:a,b=map(int,KR.split('/'));LK=range(a,600,b)
+def basla(poz,kes=lambda t:None,muaf=(),sure=600):
+    if KR=='tara':return tara(poz,kes,{frozenset(m) for m in muaf},sure)
+    if '/' in KR:a,b=map(int,KR.split('/'));LK=range(a,sure,b)
     else:LK=[int(x) for x in KR.split(',')]
     cik=os.environ.get('CIK','bl');os.makedirs(cik,exist_ok=True);R.image_settings.file_format='PNG'
     for i in LK:ciz(i,cik,poz,kes)

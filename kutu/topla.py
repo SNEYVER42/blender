@@ -14,7 +14,7 @@ if __name__=='__main__':
             while subprocess.run(['gh','api',f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{r}",'-q','.status'],check=True,capture_output=True,text=True).stdout.strip()!='completed':time.sleep(30)
             subprocess.run(['gh','run','download',str(r),'-R',os.environ['GITHUB_REPOSITORY'],'-p','k-*','-D',f'eski{n}/{r}'],check=True)
         F=sorted({os.path.basename(f):f for f in [f for r in j.get('eski',[]) for f in glob.glob(f'eski{n}/{r}/*/*.png')]+glob.glob(f'par/k-{n}-*/*.png')}.values(),key=os.path.basename);ad=f"{j['sahne']}_{j['tip']}";tam=j['kare']=='tam';o=f'yz{n}';os.makedirs(o,exist_ok=True)
-        ist=set(range(600)) if tam else {int(x) for x in j['kare'].split(',')};var={int(os.path.basename(f)[:4]) for f in F};assert ist<=var,f'{ad} eksik kare: {sorted(ist-var)[:20]}'
+        ist=set(range(j.get('sure',600))) if tam else {int(x) for x in j['kare'].split(',')};var={int(os.path.basename(f)[:4]) for f in F};assert ist<=var,f'{ad} eksik kare: {sorted(ist-var)[:20]}'
         Pool().map(bir,[(f,o,j['sahne'],(1440,2560) if tam else (540,960)) for f in F]);G=sorted(glob.glob(o+'/*.png'))
         if tam:subprocess.run(['ffmpeg','-y','-loglevel','error','-framerate','30','-i',o+'/%04d.png','-vf','scale=out_range=tv:out_color_matrix=bt709,format=yuv420p','-c:v','libx264','-crf','15','-preset','slow','-color_range','tv','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-movflags','+faststart',f'cikti/{ad}.mp4'],check=True)
         else:
