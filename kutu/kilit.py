@@ -8,11 +8,11 @@ DOG=(-1.2,-1.7,-1.3,-2.,-1.5);YAN=(-.8,-2.05,-.78,-2.,-1.);PL=[KX-e for e in DOG
 V0=[]
 def deger(n,f):v=n('Value').outputs[0];V0.append((v,f));return v
 # --- malzeme ---
-GVD=duz('gvd',(.8,.42,.025),.3,doku=(60,.05,.01),Coat_Weight=.7,Coat_Roughness=.08);KST=duz('kst',(.7,.66,.58),.5,doku=(30,.12,.01));PIR=celik('pir',(.78,.5,.16),.24);PIRK=celik('pirk',(.88,.62,.25),.3);OYK=duz('oyk',(.1,.095,.09),.6);PLK=[duz('plk%d'%i,c,.35,Coat_Weight=.4) for i,c in enumerate(((.62,.025,.02),(.02,.4,.1)))]
+GVD=duz('gvd',(.8,.42,.025),.3,doku=(60,.05,.01),Coat_Weight=.7,Coat_Roughness=.08);KST=duz('kst',(.7,.66,.58),.5,doku=(30,.12,.01));PIR=celik('pir',(.78,.5,.16),.24);PIRK=celik('pirk',(.88,.62,.25),.3);OYK=duz('oyk',(.17,.165,.16),.6);PLK=[duz('plk%d'%i,c,.35,Coat_Weight=.4) for i,c in enumerate(((.62,.025,.02),(.02,.4,.1)))]
 def pimm(i,ust):
     n=N('pim%d%d'%(i,ust));k=deger(n,lambda t:BLK[i]*ss(11.5+.25*i,11.8+.25*i,t)*(1-ss(14.1,14.5,t)));y=deger(n,lambda t:ss(18+.4*i,18.3+.4*i,t)*(1-ss(22.5,23.,t)));p=deger(n,lambda t:.5*ss(7+.3*i,7.15+.3*i,t)*(1-ss(7.2+.3*i,7.6+.3*i,t)))
     r=n.mix(y,n.mix(k,(.75,.77,.8) if ust else (.03,.27,.75),(.9,.02,.01)),(.03,.75,.12))
-    return n.bag(Base_Color=r,Metallic=n.mt('MULTIPLY',n.mt('SUBTRACT',1.,n.mt('ADD',k,y)),.9 if ust else .35),Roughness=.25,Emission_Color=r,Emission_Strength=n.mt('ADD',n.mt('MULTIPLY',n.mt('ADD',k,y),.9),p))
+    return n.bag(Base_Color=r,Metallic=n.mt('MULTIPLY',n.mt('SUBTRACT',1.,n.mt('ADD',k,y)),.9 if ust else .35),Roughness=.25,Emission_Color=r,Emission_Strength=n.mt('ADD',n.mt('MULTIPLY',n.mt('ADD',k,y),.3),p))
 # --- kesme işlemleri ---
 def pisir(o):
     me=bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()));o.modifiers.clear();o.data=me
@@ -23,8 +23,8 @@ def oy(o,*K,op='DIFFERENCE',sil_=True):
     return o
 def yuzey(o,dis,kes,ic,disf): # yüzleri malzemeye ayır: kesit yüzü, oyuk içi, dış
     o.modifiers.new('u','TRIANGULATE');pisir(o);me=o.data;me.materials.clear();[me.materials.append(m) for m in(dis,kes,ic)]
-    for p in me.polygons:p.material_index=1 if abs(p.center.y)<.004 and abs(p.normal.y)>.99 else 0 if disf(p) else 2;p.use_smooth=True
-    me.set_sharp_from_angle(angle=.6);return o
+    for p in me.polygons:p.material_index=1 if abs(p.center.y)<.004 and abs(p.normal.y)>.99 else 0 if disf(p) else 2;p.use_smooth=p.material_index!=1
+    me.set_sharp_from_angle(angle=.33);return o
 ck=lambda b,y:kut('ck',b,y,None,FRM,.001)
 cs=lambda r,L,y,e:sil('cs',r,L,y,None,FRM,e,48)
 def temiz(o):o.modifiers.clear();return o
@@ -37,7 +37,7 @@ def govde(on):
     import bmesh;b=bmesh.new();b.from_mesh(me);bmesh.ops.recalc_face_normals(b,faces=b.faces);b.to_mesh(me);b.free()
     m=o.modifiers.new('p','BEVEL');m.width=.45;m.segments=5;m.limit_method='ANGLE';m.angle_limit=.9;pisir(o)
     [oy(o,k) for k in oyuklar()];oy(o,ck((40,20,60),(0,10 if on else -10,7)))
-    def dis(p):x,y,z=p.center;return abs(y)>2.6 or abs(x)>7 or z<.02 or z>14.03 or (abs(x)>5.9 and (z<1.7))
+    def dis(p):x,y,z=p.center;a,b=abs(x)-5.8,abs(z-7.25)-5.45;return abs(y)>2.6 or math.hypot(max(a,0),max(b,0))+min(max(a,b),0)>1.76
     return yuzey(o,GVD,KST,OYK,dis)
 def gobek(on): # yerel eksen: dönme ekseni x=0
     o=temiz(cs(RG,8.97,(0,0,4.485),'Z'));o.data.transform(Matrix.Rotation(PI/48,4,'Z')@o.matrix_basis);o.matrix_basis=Matrix();o.name='gobek'
@@ -90,7 +90,7 @@ def d2(t):return lerp(-24,0,ss(15.05,17.7,t)) if t<25 else lerp(0,-24,ss(28.1,29
 def don(t): # göbek açısı (derece)
     z=sum(ss(a,a+.2,t)*(1-ss(b-.2,b,t))*math.sin((t-a)*13) for a,b in((1.1,2.8),(12.9,14.)))
     return math.radians(1.3*z-90*ss(22.7,24.,t)*(1-ss(27.4,28.05,t)))
-KM=ari((0,.0,8,68,-58,9),(2.8,0,8,66,-70,8),(4.8,.3,7.5,64,-88,5),(6.6,1,5.6,44,-84,6),(8.8,1,5.4,42,-92,5),(10.6,.6,3.6,50,-94,4),(12.6,.9,5,37,-88,5),(14.2,.9,5,38,-86,5),(15.6,.6,3.4,52,-90,4),(17.6,.6,4,48,-94,5),(20.8,1,5.2,33,-88,5),(22.4,.6,5.4,44,-84,6),(24,0,9.6,72,-82,8),(26.4,0,10.4,80,-76,8),(28.2,0,7.5,64,-86,6),(30,.2,7,60,-90,5))
+KM=ari((0,.0,8,68,-58,9),(2.8,0,8,66,-70,8),(4.8,.3,7.5,64,-88,5),(6.6,1,5.6,44,-84,6),(8.8,1,5.4,42,-92,5),(10.6,.6,3.6,50,-94,4),(12.6,.9,5,37,-88,5),(14.2,.9,5,38,-86,5),(15.6,.6,3.4,52,-90,4),(17.6,.6,4,48,-94,5),(20.8,1,5.2,33,-88,5),(22.4,.6,5.4,44,-84,6),(24,0,9.6,72,-82,8),(26.4,0,10.4,80,-76,8),(28.2,0,8.4,72,-86,6),(30,0,8.4,70,-90,5))
 def poz(t,sh):
     T=T0[0];[setattr(v,'default_value',f(T)) for v,f in V0]
     a=don(t);GOB.rotation_euler=GON.rotation_euler=(0,0,a);A1.location=(0,0,d1(t));A2.location=(0,0,d2(t));goster(A1,T<15.03);goster(A2,T>=15.03)
