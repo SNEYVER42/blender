@@ -62,7 +62,7 @@ def anahtar(E,plk):
     b=temiz(cs(3.1,1.05,(0,0,-5.),'Y'));m=b.modifiers.new('p','BEVEL');m.width=.3;m.segments=5;m.limit_method='ANGLE';pisir(b);oy(b,temiz(cs(.75,3,(0,0,-6.7),'Y')));b.data.polygons.foreach_set('use_smooth',[True]*len(b.data.polygons));b.data.set_sharp_from_angle(angle=.7);b.data.materials.clear();b.data.materials.append(plk);b.name='bas';b.parent=k
     TUM.append(k);return k
 # --- parçalar ---
-ARK=govde(False);ON=nes('onkok',None,FRM);ONG=govde(True);ONG.parent=ON;ONG.data.attributes.remove(ONG.data.attributes['custom_normal']) # kesme işleminden kalan bozuk yüzey yönleri köşeyi karartıyordu
+ARK=govde(False);ON=nes('onkok',None,FRM);ONG=govde(True);ONG.parent=ON;ONG.data.attributes.remove(ONG.data.attributes['custom_normal']);ONG.data.set_sharp_from_angle(angle=.33) # kesme işleminden kalan bozuk yüzey yönleri köşeyi karartıyordu
 GOB=nes('gobkok',None,FRM,None,None,(XC,0,0));G2=gobek(False);G2.parent=GOB;GON=nes('gobon',None,FRM,None,ON,(XC,0,0));G3=gobek(True);G3.parent=GON
 for x in(-6.3,6.3):
     for z in(1.3,13.2):sil('percin',.42,.3,(x,-3.14,z),KROM,FRM,'Y',32,ON)
