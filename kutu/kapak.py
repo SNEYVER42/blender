@@ -75,7 +75,7 @@ for i in range(260):o=cizgi('yg',[(0,0,0),(.12,0,1.9)],.028,YGM,SOK);YG.append((
 OLA=isik('ola',(1.,.75,.12),3.2);OLB=isik('olb',(.2,1.,.55),2.6)
 def cubuk(ad,L,mt,c,yer,a,yazi_,yo,sz=1.15):
     k=nes(ad,None,c,None,None,yer,(0,0,a));kut('cb',(L,.2,.1),(0,0,0),mt,c,.02,k);[kut('cbu',(.2,.95,.1),(s*L/2,0,0),mt,c,.02,k) for s in(-1,1)];harf(yazi_,sz,(0,yo,0),mt,c,k,(0,0,0),.03) if yazi_ else None;return k
-CBK=cubuk('kenar',6.,OLB,KAREK,(0,5.3,.15),0,'KENAR',1.25);CBC=cubuk('capraz',8.48,OLA,KAREK,(0,0,.22),PI/4,None,0);HCP=harf('ÇAPRAZ DAHA UZUN',1.15,(0,8.7,.15),OLA,KAREK,None,(0,0,0),.03)
+CBK=cubuk('kenar',6.,OLB,KAREK,(0,5.3,.15),0,None,0);CBC=cubuk('capraz',8.48,OLA,KAREK,(0,0,.22),PI/4,None,0)
 CBY=cubuk('cap',6.8,OLA,YUV,(0,0,.62),0,None,0);CBE=cubuk('cap2',6.8,OLB,YUV,(0,5.7,.15),0,'HEP AYNI',1.4)
 # --- kesit kuyu (düşüş) ---
 CX=400.;D2=[(-3.,0),(-3.,0)]
@@ -119,7 +119,7 @@ def poz(t,sh):
     for o,x,y,f in YG:
         o.hide_render=bool(g) or sh=='dus' or (x*x+y*y<16 and sh!='asagi');q=(f+t*2.1+.0)-math.floor(f+T*2.1);o.location=(x+q*-2.4+2.4,y,34-q*36 if sh not in('kanca','bas','kare','yuv','ayni') else 22-q*24)
     [setattr(o,'hide_render',sh in('kanca','asagi','kare','yuv','ayni','dus')) for o in SEN.hep];KNI.location=(7.6,3.4,0) if g else (0,0,-300)
-    for k,v in((CBK,sh=='kare' and T>z('dönünce')),(CBC,sh=='kare' and z('dönünce')<T<z('geçer')+.2),(HCP,sh=='kare' and T>z('çaprazdan')-.05),(CBY,sh=='ayni'),(CBE,sh=='ayni')):goster(k,v)
+    for k,v in((CBK,sh=='kare' and T>z('dönünce')),(CBC,sh=='kare' and z('dönünce')<T<z('geçer')+.2),(CBY,sh=='ayni'),(CBE,sh=='ayni')):goster(k,v)
     AL.location=(-9,-16,18)
     if sh=='kanca':
         p,y,a=kare_dus(t+.55,0,.75,.8,1.5);KKP.location=p;qd(KKP,y,a);u=t/1.8;bak((0,0,.8),lerp(27,22,u),lerp(-104,-92,u),lerp(33,44,u),42,.004)

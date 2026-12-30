@@ -58,8 +58,9 @@ def manken(c,ten,eklem,isaret):
         me=bpy.data.meshes.new(ad);b=bmesh.new();bmesh.ops.create_uvsphere(b,u_segments=40,v_segments=24,radius=1.);b.to_mesh(me);b.free();me.polygons.foreach_set('use_smooth',[True]*len(me.polygons));o=nes(ad,me,c,mt);o.scale=s;return o
     K['ek']=[kure('mk_ek',(r,)*3,eklem) for r in(.6,.6,.48,.48,.78,.78,.64,.64)];K['el']=[kure('mk_el',(.34,.52,.62),eklem) for _ in(0,1)];K['ayak']=[kure('mk_ayak',(.5,1.15,.42),eklem) for _ in(0,1)]
     K['govde']=kure('mk_govde',(1.75,1.25,3.),ten);K['gogus']=kure('mk_gogus',(1.95,1.3,1.6),ten);K['kalca']=kure('mk_kalca',(1.7,1.35,1.2),ten);K['bas']=kure('mk_bas',(1.02,1.22,1.4),ten)
+    K['isr']=[]
     for s in(-1,1): # baş yanında hedef işareti
-        for i,(r,mt) in enumerate(((.5,isaret[0]),(.36,isaret[1]),(.18,isaret[0]))):o=sil('mk_isr',r,.05,(s*(.97+.02*i),0,.05),mt,c,'X',32,K['bas']);o.matrix_parent_inverse=Matrix()
+        for i,(r,mt) in enumerate(((.5,isaret[0]),(.36,isaret[1]),(.18,isaret[0]))):o=sil('mk_isr',r,.05,(s*(.97+.02*i),0,.05),mt,c,'X',32,K['bas']);o.matrix_parent_inverse=Matrix();K['isr'].append(o)
     hep=[o for v in K.values() for o in(v if isinstance(v,list) else [v])];TUM.extend(hep)
     def yon(o,p,sag,yuk): # sag: karakterin sağ ekseni, yuk: yukarı ekseni
         z_=Vector(yuk).normalized();x_=(Vector(sag)-z_*Vector(sag).dot(z_)).normalized();o.rotation_mode='QUATERNION';q=Matrix((x_,z_.cross(x_),z_)).transposed().to_quaternion()

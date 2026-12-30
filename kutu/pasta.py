@@ -17,7 +17,7 @@ def kirp(P,a,b,c): # a x + b y <= c yarım düzlemi
         if d<=0:o.append(p)
         if d*e<0:k=d/(d-e);o.append((p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k))
     return o
-DAI=lambda r:[(r*math.cos(2*PI*i/120),r*math.sin(2*PI*i/120)) for i in range(120)]
+DAI=lambda r:[(r*math.cos(2*PI*(i+.37)/120),r*math.sin(2*PI*(i+.37)/120)) for i in range(120)]
 def blok(P,a,b,mt,ust,pah=.12):
     n=len(P);o=nes('blok',ag('blok',[(x,y,a) for x,y in P]+[(x,y,b) for x,y in P],[tuple(range(n))[::-1],tuple(range(n,2*n))]+[(i,(i+1)%n,(i+1)%n+n,i+n) for i in range(n)]),PAS_,mt,ust);m=o.modifiers.new('p','BEVEL');m.width=pah;m.segments=3;m.limit_method='ANGLE';m.angle_limit=.5;m.harden_normals=True;yumusat(o,.5);return o
 def icte(P,x,y):
@@ -42,7 +42,7 @@ def parca_(ad,kes,alt=True,ust=True): # kes: yarım düzlemler
     TUM.append(k);return k
 def _k(P,K):
     for a,b,c in K:P=kirp(P,a,b,c)
-    return P
+    return [p for i,p in enumerate(P) if math.dist(p,P[i-1])>.12]
 CEY=[(1,1),(-1,1),(-1,-1),(1,-1)];Q4=[[(-sx,0,0),(0,-sy,0)] for sx,sy in CEY]
 UST=[parca_('ust%d'%i,q,False,True) for i,q in enumerate(Q4)];ALT=[parca_('alt%d'%i,q,True,False) for i,q in enumerate(Q4)]
 TUMP=parca_('tum',[]);YAR=[parca_('yar%d'%i,[(0,-q,0)]) for i,q in enumerate((1,-1))]
@@ -121,7 +121,7 @@ def poz(t,sh):
             J,D=misafir(i,t,1. if sh=='alkis' and not kk else 0,one,yan);MIS[i](J)
             if kk:
                 for j,o in enumerate(INC):q=lerp(-1.25,1.25,j/12);o.location=D((1.02*math.sin(q),.42+one+.95*math.cos(q),10.85-.42*math.cos(q)-.1*one))
-        for o,s in KAS:o.rotation_euler=(0,s*(.38 if sh in('kay1','tabak') else .38),0);o.location=(s*.42,.93,.62-(.1 if sh=='kay2' else 0)+(.16*ss(z('sen')+.2,z('sen')+.6,t) if sh=='kay2' and s>0 else 0))
+        for o,s in KAS:o.rotation_euler=(0,-s*(.3 if s<0 or sh!='kay2' else -.25),0);o.location=(s*.42,.93,.62-(.1 if sh=='kay2' else 0)+(.16*ss(z('sen')+.2,z('sen')+.6,t) if sh=='kay2' and s>0 else 0))
         goster(MP,sh not in('ac','tabak','kay2'));a=ACI[0];d=ss(z('tabak')-.1,z('kaldı')+.1,t) if sh in('tabak','kay2') else 0;goster(SPR,sh in('tabak','kay2'));r=lerp(-1.,7.7,d);SPR.location=(r*math.cos(a),r*math.sin(a),7.56);SPR.rotation_euler=(0,0,a+2.36+PI*(1-d))
         for o,x,y,f,v in KNF:o.hide_render=sh!='alkis';q=f*26-9*max(0,t-z('herkes'))+8;o.location=(x+math.sin(t*3+f*9),y,q+2);o.rotation_euler=(t*v,t*v*.7+f*6,f*6)
         if sh=='mis':u=t/1.2;bak((0,1,8.4),lerp(46,40,u),lerp(-104,-92,u),lerp(30,26,u),46,.004,2)
@@ -131,7 +131,7 @@ def poz(t,sh):
             b=math.degrees(a)+180
             if sh=='kay1':u=(t-z('kaynanan'))/1.6;bak((10.7*math.cos(a),10.7*math.sin(a),11.4),lerp(17,9.5,ss(0,1,u)),b+lerp(26,6,u),lerp(6,1,u),42,.008,.6)
             elif sh=='tabak':u=(t-z('son'))/2.9;w=ss(.45,.95,u);bak((lerp(7.4,9.4,w)*math.cos(a),lerp(7.4,9.4,w)*math.sin(a),lerp(7.8,10.,w)),lerp(9,15,w),b+lerp(-34,-12,u),lerp(32,12,w),44,.009,.5)
-            else:u=(t-z('sen'))/2.;bak((10.6*math.cos(a),10.6*math.sin(a),lerp(11.6,12.1,u)),lerp(11,7.2,ss(0,1,u)),b+lerp(-10,2,u),lerp(4,0,u),42,.01,.6)
+            else:u=(t-z('sen'))/2.;w=.42*ss(z('sen')+.1,z('sen')+.7,t);bak((10.6*math.cos(a)-w*math.sin(a),10.6*math.sin(a)+w*math.cos(a),lerp(11.6,12.1,u)),lerp(11,7.2,ss(0,1,u)),b+lerp(-10,2,u),lerp(4,0,u),42,.01,.6)
         return
     y7=sh=='k3' and T>=z('en')-.12;tm=sh in('hero','bic') or (sh=='dag' and T<z('dağılıyor')-.35) or (sh=='k1' and T<z('kesik',1)+.2);yr=(sh=='k1' and not tm) or (sh=='k2' and T<z('kesik',2)+.2);[goster(k,y7) for k,_ in YEDI];[goster(k,not(y7 or tm or yr)) for k in UST+ALT];goster(TUMP,tm);[goster(k,yr) for k in YAR]
     if sh=='k3' and not y7:[setattr(o,'hide_render',True) for k in UST for o in k.children if o.name.startswith(('ros','vis','sap'))]
