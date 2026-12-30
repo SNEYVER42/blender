@@ -45,6 +45,7 @@ def _k(P,K):
     return P
 CEY=[(1,1),(-1,1),(-1,-1),(1,-1)];Q4=[[(-sx,0,0),(0,-sy,0)] for sx,sy in CEY]
 UST=[parca_('ust%d'%i,q,False,True) for i,q in enumerate(Q4)];ALT=[parca_('alt%d'%i,q,True,False) for i,q in enumerate(Q4)]
+TUMP=parca_('tum',[]);YAR=[parca_('yar%d'%i,[(0,-q,0)]) for i,q in enumerate((1,-1))]
 l=(.7071,.7071,3.6);YEDI=[];NO7=[]
 for sx,sy in CEY:
     for w in(1,-1):
@@ -86,7 +87,7 @@ o=cizgi('gzk',[(-.1,1.07,.2),(.1,1.07,.2)],.05,SRI,SOF);tak(o);KAS=[]
 for s in(-1,1):o=kut('kas',(.5,.12,.11),(s*.42,.93,.62),SAC,SOF,.04);tak(o);KAS.append((o,s))
 INC=[torna('inc',kr_(.17),BYZ,SOF,n=16) for _ in range(13)];TUM+=INC
 def misafir(i,t,al=0.,one=0.,yan=0.):
-    a=ACI[i];c_,s_=math.cos(a),math.sin(a);D=lambda p:Vector((-(p[1])*c_-p[0]*-s_*-1*-1 if False else (11.6-p[1])*c_+p[0]*s_,(11.6-p[1])*s_-p[0]*c_,p[2])) # yerel: x sağ, y masaya doğru
+    a=ACI[i];c_,s_=math.cos(a),math.sin(a);D=lambda p:Vector(((11.6-p[1])*c_-p[0]*s_,(11.6-p[1])*s_+p[0]*c_,p[2])) # yerel: x sağ, y masaya doğru
     f=i*1.7;sal=.09*math.sin(t*2.2+f);H=(0,0,6.);N_=(sal*.5,.35+one,11.1-.25*one);B=(sal+yan,.6+one*1.5,12.55-.3*one);k=al*(.5+.5*math.sin(t*17+f));om=[(s*1.95+sal*.4,.25+one,10.6) for s in(1,-1)]
     if al:el=[(s*(.32+.75*k),2.7,10.4+.2*math.sin(t*3+f)) for s in(1,-1)]
     elif i==0:el=[(-1.15,2.05+one*.4,9.0),(1.2,1.95+one*.4,8.75)] # kollar kavuşuk
@@ -132,27 +133,29 @@ def poz(t,sh):
             elif sh=='tabak':u=(t-z('son'))/2.9;w=ss(.45,.95,u);bak((lerp(7.4,9.4,w)*math.cos(a),lerp(7.4,9.4,w)*math.sin(a),lerp(7.8,10.,w)),lerp(9,15,w),b+lerp(-34,-12,u),lerp(32,12,w),44,.009,.5)
             else:u=(t-z('sen'))/2.;bak((10.6*math.cos(a),10.6*math.sin(a),lerp(11.6,12.1,u)),lerp(11,7.2,ss(0,1,u)),b+lerp(-10,2,u),lerp(4,0,u),42,.01,.6)
         return
-    y7=sh=='k3';[goster(k,y7) for k,_ in YEDI];[goster(k,not y7) for k in UST+ALT];goster(TBK,False);goster(BIC,sh in('bic','k1','k2','k3','yan','orta'));[setattr(o,'hide_render',True) for o in CIZ+[C3]];goster(STD,True)
+    y7=sh=='k3' and T>=z('en')-.12;tm=sh in('hero','bic') or (sh=='dag' and T<z('dağılıyor')-.35) or (sh=='k1' and T<z('kesik',1)+.2);yr=(sh=='k1' and not tm) or (sh=='k2' and T<z('kesik',2)+.2);[goster(k,y7) for k,_ in YEDI];[goster(k,not(y7 or tm or yr)) for k in UST+ALT];goster(TUMP,tm);[goster(k,yr) for k in YAR]
+    if sh=='k3' and not y7:[setattr(o,'hide_render',True) for k in UST for o in k.children if o.name.startswith(('ros','vis','sap'))]
+    TUMP.location=(.05*math.sin(t*40)*ss(z('dördüncüde')+.3,z('dağılıyor')-.35,t) if sh=='dag' else 0,0,0);goster(TBK,False);goster(BIC,sh in('bic','k1','k2','k3','yan','orta'));[setattr(o,'hide_render',True) for o in CIZ+[C3]];goster(STD,True)
     if sh=='hero':ceyrek(0,0);u=(t-z('tek'))/1.;bak((0,0,5),lerp(62,50,u),lerp(-120,-98,u),lerp(24,16,u),40,.006,8)
     elif sh=='bic':ceyrek(0,0);u=(t-z('üç'))/1.8;bic((lerp(18,1,ss(0,.6,u)),0,lerp(30,15.5,ss(0,.7,u))),Quaternion((0,1,0),lerp(.9,0,ss(0,.7,u)))@Quaternion((1,0,0),.5*math.sin(u*7)*(1-u)));bak((0,0,10),lerp(66,58,u),lerp(-66,-84,u),lerp(8,14,u),44,.005,6)
     elif sh=='dag':
         a=z('dağılıyor')-.35;d=max(0,t-a);u=(t-z('dördüncüde'))/2.;tt=.05*math.sin(t*40)*(t<a)*ss(z('dördüncüde')+.3,a,t);ceyrek(tt,0)
         if d>0:
             for i,(sx,sy) in enumerate(CEY):
-                r=1-math.exp(-d*2.6);yk=9.*d-34*d*d;k=min(d,1.1);UST[i].location=(sx*(r*(13+i*2)),sy*(r*(12+3*(i%2)))-r*4,max(yk,-ZM-5.4-(1.5 if r>.7 else 0)+4.*(1-r)));UST[i].rotation_euler=(-sy*1.15*min(1,d*1.9),sx*1.3*min(1,d*1.9),.4*sx*r);ALT[i].location=(sx*r*6.,sy*r*6,-min(1.6*d*d*6,.0));ALT[i].rotation_euler=(-sy*.16*min(1,d*2.4),sx*.16*min(1,d*2.4),.2*r*sx);ALT[i].location.z=.9*min(1,d*2.4)
-        bak((0,-2,3),lerp(60,72,u),lerp(-100,-88,u),lerp(20,28,u),44,.004,4)
+                r=1-math.exp(-d*2.6);yk=9.*d-34*d*d;k=min(d,1.1);ka=min(1,d*1.7);UST[i].location=(sx*r*(6.5+i*.8),sy*r*(6+(i%2))-r*1.5,max(yk*.7,lerp(0,-2.4+.8*(i%2),ka)));UST[i].rotation_euler=(-sy*(.5+.16*i)*ka,sx*(.62-.08*i)*ka,.35*sx*r);ALT[i].location=(sx*r*6.,sy*r*6,-min(1.6*d*d*6,.0));ALT[i].rotation_euler=(-sy*.16*min(1,d*2.4),sx*.16*min(1,d*2.4),.2*r*sx);ALT[i].location.z=.9*min(1,d*2.4)
+        bak((0,-2,3),lerp(62,76,u),lerp(-100,-88,u),lerp(20,30,u),44,.004,4)
     elif sh=='k1':
-        a=z('kesik',1);c_=ss(a-.25,a+.3,t);g=ss(z('iki')-.05,z('iki')+.4,t);ceyrek(0,1.5*g);bic((2.5*math.sin(t*16)*(0<c_<1),0,lerp(16,.2,c_)+22*ss(z('iki')-.1,z('iki')+.35,t)),QA);u=(t-z('bir'))/1.8;bak((0,0,5),lerp(62,56,u),lerp(-62,-74,u),lerp(30,46,u),42,.004,4)
+        a=z('kesik',1);c_=ss(a-.25,a+.3,t);g=ss(z('iki')-.05,z('iki')+.4,t);YAR[0].location=(0,1.5*g,0);YAR[1].location=(0,-1.5*g,0);bic((2.5*math.sin(t*16)*(0<c_<1),0,lerp(16,.2,c_)+22*ss(z('iki')-.1,z('iki')+.35,t)),QA);u=(t-z('bir'))/1.8;bak((0,0,5),lerp(62,56,u),lerp(-62,-74,u),lerp(30,46,u),42,.004,4)
     elif sh=='k2':
-        a=z('kesik',2);c_=ss(a-.25,a+.3,t);g=ss(z('dört')-.05,z('dört')+.4,t);ceyrek(1.5*g,1.5);bic((0,2.5*math.sin(t*16)*(0<c_<1),lerp(16,.2,c_)+22*ss(z('dört')-.1,z('dört')+.35,t)),QB);u=(t-z('iki',1))/1.8;bak((0,0,5),lerp(58,54,u),lerp(-120,-104,u),lerp(40,56,u),42,.004,4)
+        a=z('kesik',2);c_=ss(a-.25,a+.3,t);g=ss(z('dört')-.05,z('dört')+.4,t);ceyrek(1.5*g,1.5);YAR[0].location=(0,1.5,0);YAR[1].location=(0,-1.5,0);bic((0,2.5*math.sin(t*16)*(0<c_<1),lerp(16,.2,c_)+22*ss(z('dört')-.1,z('dört')+.35,t)),QB);u=(t-z('iki',1))/1.8;bak((0,0,5),lerp(58,54,u),lerp(-120,-104,u),lerp(40,56,u),42,.004,4)
     elif sh=='k3':
         a=z('atarsan');c_=ss(a-.3,a+.25,t);g=ss(z('en')-.05,z('en')+.5,t)
         for k,c in YEDI:k.location=(c[0]*.2*g+np.sign(c[0])*.0,c[1]*.2*g,0)
         for i,o in enumerate(NO7):o.hide_render=T<z('en')+.1+i*.11
-        bic((l[0]*l[2]+1.8*math.sin(t*16)*(0<c_<1)*.7,l[1]*l[2]-1.8*math.sin(t*16)*(0<c_<1)*.7,lerp(17,.2,c_)+30*ss(z('en')-.15,z('en')+.3,t)),Quaternion((0,0,1),-PI/4));w=ss(.0,.55,(t-z('üçüncüyü'))/2.9);u=(t-z('üçüncüyü'))/2.9;bak((0,0,6),lerp(60,56,u),lerp(-96,-90,w),lerp(48,80,w),42,.003,3)
-    elif sh=='yan':ceyrek(0,0);u=(t-z('bıçağı'))/1.7;w=ss(z('yan')-.1,z('yatırıyorsun')+.35,t);bic(Vector((lerp(0,30,w),lerp(0,2,w),lerp(17,ZM+.0,w))),QA.slerp(Quaternion((0,0,1),PI/2)@Quaternion((1,0,0),PI/2),w));bak((lerp(2,7,w),0,lerp(10,5,w)),lerp(62,54,u),lerp(-90,-66,u),lerp(16,10,u),44,.005,5)
+        e_=ss(z('en')-.15,z('en')+.3,t);bic((l[0]*l[2]+1.8*math.sin(t*16)*(0<c_<1)*.7+34*e_,l[1]*l[2]-1.8*math.sin(t*16)*(0<c_<1)*.7+34*e_,lerp(17,.2,c_)+12*math.sin(PI/2*min(1,e_*2))),Quaternion((0,0,1),-PI/4));w=ss(.0,.55,(t-z('üçüncüyü'))/2.9);u=(t-z('üçüncüyü'))/2.9;bak((0,0,6),lerp(60,56,u),lerp(-96,-90,w),lerp(48,80,w),42,.003,3)
+    elif sh=='yan':ceyrek(0,0);u=(t-z('bıçağı'))/1.7;w=ss(z('yan')-.1,z('yatırıyorsun')+.35,t);bic(Vector((lerp(0,19,w),lerp(0,2,w),lerp(17,ZM+.0,w))),QA.slerp(Quaternion((0,0,1),PI/2)@Quaternion((1,0,0),PI/2),w));bak((lerp(2,8,w),0,lerp(10,5,w)),lerp(62,54,u),lerp(-90,-66,u),lerp(16,10,u),44,.005,5)
     elif sh=='orta':
-        a=z('ortadan');c_=ss(a-.1,z('kesiyorsun')+.45,t);ceyrek(0,0,.26*ss(.12,.3,c_));bic(Vector((lerp(30,-20,c_),2+2*math.sin(t*15)*(0<c_<1),ZM+.12)),Quaternion((0,0,1),PI/2)@Quaternion((1,0,0),PI/2));u=(t-z('pastayı'))/1.8;bak((0,0,5),lerp(50,42,u),lerp(-72,-98,u),lerp(9,5,u),42,.006,8)
+        a=z('ortadan');c_=ss(a-.1,z('kesiyorsun')+.45,t);ceyrek(0,0,.26*ss(.12,.3,c_));bic(Vector((lerp(19,-22,c_),2+2*math.sin(t*15)*(0<c_<1),ZM+.12)),Quaternion((0,0,1),PI/2)@Quaternion((1,0,0),PI/2));u=(t-z('pastayı'))/1.8;bak((0,0,5),lerp(50,42,u),lerp(-72,-98,u),lerp(9,5,u),42,.006,8)
     elif sh=='ayir':
         a=z('dört',1);y=ss(a-.05,a+.7,t);g=ss(z('altta')-.1,z('altta')+.4,t);h=ss(z('dört',2)-.1,z('üstte')+.2,t);p=1+.0*t;ceyrek(0,0,lerp(.26,11.5,y),0,0,1.7*g,1.9*h);u=(t-a)/2.9;s=.25*math.exp(-max(0,t-z('sekiz'))*5)*math.sin((t-z('sekiz'))*40)*(t>z('sekiz'));bak((s,0,9.5+s),lerp(62,76,ss(0,.8,u)),lerp(-116,-76,u),lerp(10,18,u),44,.003,4)
     elif sh=='fark':
