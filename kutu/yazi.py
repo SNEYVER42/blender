@@ -1,13 +1,14 @@
 # ekran yazıları: yazi(resim, saniye, sahne). ses/<sahne>.json varsa tek kelime altyazı da basılır
 import json,os
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
-SAHNE={'ip':[(-1,2.7,'İP KOPTU!',260,120),(15.75,18.1,'HIZ SINIRI AŞILDI',260,84),(18.3,20.9,'SON ŞANS: FREN',260,92),(21.05,22.8,'DURDUN',260,120)],
+SAHNE={'kemer':[(-1,1.7,'KAMYON DURDU!',260,96),(1.8,3.4,'YARIM SANİYE',260,112),(7.4,9.9,'BU BİLYE NE YAPIYOR?',260,74),(13.6,14.95,'KİLİTLENDİ',260,112),(15,17,'PİL YOK',260,112)],
+ 'ip':[(-1,2.7,'İP KOPTU!',260,120),(15.75,18.1,'HIZ SINIRI AŞILDI',260,84),(18.3,20.9,'SON ŞANS: FREN',260,92),(21.05,22.8,'DURDUN',260,120)],
  'kilit':[(-1,2.9,'NEDEN DÖNMÜYOR?',250,78),(3.3,5.4,'KİLİDİ KESELİM',250,92),(6.7,8.9,'5 KÜÇÜK PİM',250,96),(7.4,8.9,'HER BİRİ İKİ PARÇA',350,72),(9.3,11.2,'YANLIŞ ANAHTAR',250,88),(11.5,14.2,'PİMLER ARAYA GİRDİ',250,74),(12.8,14.2,'KİLİT DÖNMEZ',350,84),(15.4,17.6,'DOĞRU ANAHTAR',250,88),(18.1,21.6,'HEPSİ AYNI ÇİZGİDE',250,76),(22.5,24.1,'ARTIK DÖNER',250,92),(24.4,26.6,'AÇILDI',250,104),(28.2,99,'ANAHTAR ÇIKINCA',250,80),(28.6,99,'YİNE KİLİTLİ',350,92)],
  'tunel':[(.2,3.9,'YERİN ALTINDA',250,92),(.4,3.9,'BU NE YAPIYOR?',350,92),(4.6,8.7,'TÜNEL AÇIYOR',250,96),(9.3,10.6,'İÇİNDE NE VAR?',250,92),(10.9,13.7,'BETON HALKA DÖŞÜYOR',250,72),(14.1,16.5,'PİSTONLAR İTİYOR',250,84),(17.1,99,'VE İLERLİYOR',250,96)],
  'karton':[(.15,1.85,'BİR KUTU',250,92),(.3,1.85,'NASIL DOĞAR?',350,92),(2.15,3.5,'KARTON',290,96),(3.7,5.2,'KESİM',290,96),(5.4,7,'SERİ ÜRETİM',290,92),(7.3,9.8,'KATLAMA',290,96),(12.3,14.8,'TESBİHE ÖZEL',290,96),(17.5,99,'SİZİN KUTUNUZ',270,84),(17.9,99,'SİZİN LOGONUZ',370,84)],
  'deri':[(.15,1.85,'BİR KUTU',250,92),(.3,1.85,'NASIL DOĞAR?',350,92),(2.3,4.4,'AHŞAP GÖVDE',290,92),(4.7,8.2,'DERİ KAPLAMA',290,92),(8.6,10.3,'VARAK BASKI',290,92),(10.6,12,'YUMUŞAK ASTAR',290,88),(12.2,13.5,'METAL KİLİT',290,92),(13.8,15.5,'TESBİHE ÖZEL',290,92),(17.6,99,'SİZİN KUTUNUZ',270,84),(18,99,'SİZİN LOGONUZ',370,84)],
  'ahsap':[(.15,1.85,'BİR KUTU',250,92),(.3,1.85,'NASIL DOĞAR?',350,92),(2.2,6.2,'LAZER KESİM',290,92),(6.7,8.3,'PARÇALAR',290,92),(8.9,12,'GEÇMELİ BİRLEŞİM',290,82),(12.7,15.2,'TESBİHE ÖZEL',290,92),(17.5,99,'SİZİN KUTUNUZ',270,84),(17.9,99,'SİZİN LOGONUZ',370,84)]}
-SARI={'ip':'koptu kopuyor dokuz kilitlendi durdun yaşıyorsun sığarsın sakın korumaz alarma'}
+SARI={'kemer':'durdu yarım saniyen bilye tırnağı kilitlendi karış yerde takanı arkada','ip':'koptu kopuyor dokuz kilitlendi durdun yaşıyorsun sığarsın sakın korumaz alarma'}
 BUY=lambda w:w.strip('".,:').replace('i','İ').replace('ı','I').upper()
 def kelimeler(ad):
     if not hasattr(kelimeler,ad):
