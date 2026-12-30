@@ -126,7 +126,7 @@ def poz(t,sh):
     elif sh=='mak1':makara(t);u=(t-z('kemerinin'))/3.8;bak((MX+lerp(0,-.3,ss(.2,1,u)),-1,lerp(-1.6,-5.4,ss(.25,1,u))),lerp(34,20,ss(0,1,u)),lerp(-68,-84,u),lerp(16,8,u),38,.008,1.5)
     elif sh=='mak2':makara(t);u=(t-z('bilye',1))/5;e_=ds(t,TL,55,.1);bak((MX-.7+e_,-1.5,lerp(-5.4,-3.9,ss(.1,.6,u))+e_),lerp(16,21,ss(.45,1,u)),lerp(-98,-86,u),lerp(4,7,u),38,.009,.6)
     elif sh=='mak3':makara(t,True);u=((t-z('pil'))/2.1) if t<z('seni') else (t-z('bilye',3))/1.9+.3;bak((MX-.3,-1,-2.6),lerp(27,23,u),lerp(-66,-104,u),lerp(14,5,u),38,.007,1.5)
-    elif sh=='karis':u=(t-z('kamyona'))/2;bak((TX+3.6-1.6*u,-4,7.2),lerp(40,28,ss(0,1,u)),lerp(-56,-68,u),lerp(24,15,u),42,.004,3)
+    elif sh=='karis':u=(t-z('kamyona'))/2;bak((TX+1.6-.4*u,-7,7.4),lerp(38,25,ss(0,1,u)),lerp(-60,-76,u),lerp(22,12,u),42,.004,3)
     elif sh=='arka':u=(t-z('arkana'))/2.6;w=ss(0,.42,u);k=Vector((lerp(.2,2.3,w),3.8,lerp(12.6,14.3,w)));h=Vector((10.,3.8,9.)).lerp(Vector((5.3,5.1,5.4)),w);r=k-h;bak(h,r.length*lerp(1.02,.96,u),math.degrees(math.atan2(r.y,r.x)),math.degrees(math.asin(r.z/r.length)),66,.003)
     elif sh=='bos':u=(t-z('kemeri'))/1.6;bak((11.7,-2.4,10.4),lerp(9.5,7.,u),lerp(-150,-164,u),8,42,.014)
     elif sh=='tak':u=(t-z('sen'))/2.4;bak((lerp(11.3,10.4,u),lerp(-1.4,-.4,u),lerp(9.4,7.6,u)),lerp(6.6,5.6,u),lerp(-172,-164,u),lerp(8,18,u),62,.009)
