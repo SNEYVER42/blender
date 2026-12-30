@@ -1,4 +1,4 @@
-# ekran yazıları: yazi(resim, saniye, sahne). ses/<sahne>.json varsa tek kelime altyazı ve A/B kartı da basılır
+# ekran yazıları: yazi(resim, saniye, sahne). ses/<sahne>.json varsa tek kelime altyazı da basılır
 import json,os
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
 SAHNE={'ip':[(-1,2.7,'İP KOPTU!',260,120),(15.75,18.1,'HIZ SINIRI AŞILDI',260,84),(18.3,20.9,'SON ŞANS: FREN',260,92),(21.05,22.8,'DURDUN',260,120)],
@@ -7,15 +7,13 @@ SAHNE={'ip':[(-1,2.7,'İP KOPTU!',260,120),(15.75,18.1,'HIZ SINIRI AŞILDI',260,
  'karton':[(.15,1.85,'BİR KUTU',250,92),(.3,1.85,'NASIL DOĞAR?',350,92),(2.15,3.5,'KARTON',290,96),(3.7,5.2,'KESİM',290,96),(5.4,7,'SERİ ÜRETİM',290,92),(7.3,9.8,'KATLAMA',290,96),(12.3,14.8,'TESBİHE ÖZEL',290,96),(17.5,99,'SİZİN KUTUNUZ',270,84),(17.9,99,'SİZİN LOGONUZ',370,84)],
  'deri':[(.15,1.85,'BİR KUTU',250,92),(.3,1.85,'NASIL DOĞAR?',350,92),(2.3,4.4,'AHŞAP GÖVDE',290,92),(4.7,8.2,'DERİ KAPLAMA',290,92),(8.6,10.3,'VARAK BASKI',290,92),(10.6,12,'YUMUŞAK ASTAR',290,88),(12.2,13.5,'METAL KİLİT',290,92),(13.8,15.5,'TESBİHE ÖZEL',290,92),(17.6,99,'SİZİN KUTUNUZ',270,84),(18,99,'SİZİN LOGONUZ',370,84)],
  'ahsap':[(.15,1.85,'BİR KUTU',250,92),(.3,1.85,'NASIL DOĞAR?',350,92),(2.2,6.2,'LAZER KESİM',290,92),(6.7,8.3,'PARÇALAR',290,92),(8.9,12,'GEÇMELİ BİRLEŞİM',290,82),(12.7,15.2,'TESBİHE ÖZEL',290,92),(17.5,99,'SİZİN KUTUNUZ',270,84),(17.9,99,'SİZİN LOGONUZ',370,84)]}
-AB={'ip':('ARALIKTAN ÇIK','ALARMA BAS')}
-SARI={'ip':'koptu kopuyor dokuz kilitlendi durdun yaşıyorsun sığarsın korumaz'}
+SARI={'ip':'koptu kopuyor dokuz kilitlendi durdun yaşıyorsun sığarsın sakın korumaz alarma'}
 BUY=lambda w:w.strip('".,:').replace('i','İ').replace('ı','I').upper()
 def kelimeler(ad):
     if not hasattr(kelimeler,ad):
         W=[(w['text'],w['start']+.15,w['end']+.15) for w in json.load(open(f'ses/{ad}.json')) if w.get('type')=='word'];setattr(kelimeler,ad,W)
     return getattr(kelimeler,ad)
 def ss(a,b,x):x=max(0,min(1,(x-a)/(b-a)));return x*x*(3-2*x)
-def kutu_(w,h,c,a):y=Image.new('RGBA',(w,h),(0,0,0,0));ImageDraw.Draw(y).rounded_rectangle((0,0,w-1,h-1),h//4,fill=(*c,min(255,a)));return y
 def damga(im): # ortada büyük çapraz NUMUNE
     k=im.width/1080;f=ImageFont.truetype('Montserrat.ttf',round(270*k));f.set_variation_by_axes([800]);w=round(1500*k);y=Image.new('L',(w,w),0);d=ImageDraw.Draw(y);ar=14*k;G=[f.getlength(q) for q in 'NUMUNE'];x=(w-sum(G)-ar*5)/2
     for q,b in zip('NUMUNE',G):d.text((x,w/2),q,font=f,anchor='lm',fill=255);x+=b+ar
@@ -31,14 +29,8 @@ def yazi(im,t,sahne='karton'):
         u=ss(a,a+.35,t)*(1-ss(b-.3,b,t))
         if u>0:bas(s,540,y+14*(1-ss(a,a+.35,t)),z,800,u,ar=.06)
     if os.path.exists(f'ses/{sahne}.json'):
-        W=kelimeler(sahne);A,B,Y=[next(b for w,b,_ in W if w==q) for q in('A:','B:','Yorumlara')]
+        W=kelimeler(sahne)
         for i,(w,b,e_) in enumerate(W):
-            if b<=t<min(W[i+1][1] if i+1<len(W) else 1e9,e_+.35) and b<A:
+            if b<=t<min(W[i+1][1] if i+1<len(W) else 1e9,e_+.35):
                 sr=w.strip('".,:!?').lower() in SARI[sahne].split();p=1+.12*(1-ss(b,b+.12,t));bas(BUY(w),540,1340,(104 if sr else 92)*p,800,1,ar=.02,renk=(255,210,40) if sr else (255,255,255))
-        for q,(z0,z1,yy,rk) in enumerate(((A,B,1190,(30,150,95)),(B,Y,1360,(205,60,45)))):
-            u=ss(z0-.05,z0+.25,t)
-            if u>0:
-                yk=1 if z0<=t<z1 or t>=Y else .55;x0=80-60*(1-u);o.alpha_composite(kutu_(round(920*k),round(140*k),rk,round(240*u*yk+15*u)),(round(x0*k),round((yy-70)*k)));bas('AB'[q],x0+76,yy,104,800,u,ar=0);bas(AB[sahne][q],x0+520,yy,66,800,u,ar=.01)
-        u=ss(Y,Y+.25,t)
-        if u>0:bas('YORUMLARA YAZ',540,1040,80,800,u,ar=.04,renk=(255,210,40))
     return Image.alpha_composite(Image.alpha_composite(im,g.filter(ImageFilter.GaussianBlur(9*k))),o).convert('RGB')

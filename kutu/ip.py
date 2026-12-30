@@ -1,10 +1,10 @@
 # İP KOPTU: asansör. 1 birim = 10 cm. x: genişlik, y: kapı yönü (kamera -y), z: yukarı
 from parca import *
-random.seed(3);z=soz('ip');SR_=1245;KAT=30.
+random.seed(3);z=soz('ip');SR_=int(z.son*30);KAT=30.
 KUL,KAB,ZEH,HIZ,FRE=[set_(a) for a in('kuyu','kabin','ip','carkset','frenset')]
 BET=duz('beton',(.23,.235,.25),.85,doku=(3,.35,.06));KAR=duz('koyu',(.05,.055,.065),.6);PAS=celik('pas',(.62,.63,.65),.28);CKM=celik('cekme',(.45,.46,.48),.4);HAL=celik('halat',(.42,.4,.37),.42);SRI=duz('sri',(.85,.5,.02),.38,Coat_Weight=.4);KRZ=duz('krz',(.62,.03,.02),.4,Coat_Weight=.3);AHS=duz('ahs',(.3,.16,.075),.45,doku=(4,.1,.02));KRM_=duz('krm',(.7,.66,.57),.7);YER=duz('yer',(.09,.1,.12),.5);MVI=duz('mvi',(.03,.16,.4),.4)
 t_kop=z('kopuyor')-.35;t_dur=z('durdun');t_son=z.son
-KES=kesit([(0,'ip1'),(z('on'),'ic1'),(z('öbür')-.05,'ip2'),(z('on',1)-.12,'dus'),(z('ama')-.05,'cark'),(z('kabinin')-.05,'fren'),(z('ama',1)-.05,'ara'),(z('kapı')-.05,'ic2'),(z('fren')-.05,'kay'),(z('a')-.05,'sa'),(z('b')-.05,'sb'),(z('yorumlara')-.05,'son')])
+KES=kesit([(0,'ip1'),(z('on'),'ic1'),(z('öbür')-.05,'ip2'),(z('on',1)-.12,'dus'),(z('ama')-.05,'cark'),(z('kabinin')-.05,'fren'),(z('ama',1)-.05,'ara'),(z('kapı')-.05,'ic2'),(z('sakın')-.05,'kay'),(z('alarma')-.05,'sb'),(z('sen')-.05 if z('sen')>z('alarma') else z('olsan')-.35,'son')])
 # --- kuyu ve katlar ---
 KA,KB=4,14
 for k in range(KA,KB):
@@ -43,7 +43,7 @@ LB=nokta(KAB,(0,-.5,21),1700,(1,.92,.8),1.6,C);LK=nokta(KAB,(-3.6,2,20.5),0,(1,.
 kut('pano',(1.25,.12,9.4),(4.75,4.66,11.6),SYH,KAB,.06,C)
 for i in range(12):
     p=(4.45+.6*(i%2),4.58,9.+1.*(i//2));sil('dg',.24,.16,p,KROM,KAB,'Y',24,C);harf(str(i+1),.26,(p[0],4.48,p[2]),SYH,KAB,C,kal=.005)
-AY=yanar('alarm',(1.,.62,.02),lambda t:.5 if t<z('b') else 1.2+1.1*math.sin((t-z('b'))*9));ALM=sil('alarmd',.42,.26,(4.75,4.56,7.75),AY,KAB,'Y',40,C)
+AY=yanar('alarm',(1.,.62,.02),lambda t:.5 if t<z('alarma') else 1.2+1.1*math.sin((t-z('alarma'))*9));ALM=sil('alarmd',.42,.26,(4.75,4.56,7.75),AY,KAB,'Y',40,C)
 torna('can',[(0,.02),(.02,.2),(.07,.17),(.2,.13),(.27,.06),(.3,.01)],SYH,KAB,C,(4.75,4.38,7.63)).scale=(1,.12,1)
 # üst: askı kirişi
 for y in(-.9,.9):kut('kiris',(15.6,.5,1.7),(0,y,25.2),SRI,KAB,.08,C)
@@ -143,9 +143,9 @@ def poz(t,sh):
     elif sh=='dus':u=(t-z('on',1))/3.8;bak((sal(.12,37),0,c+13+2*u+sal(.12,43)),lerp(78,66,u),lerp(-84,-92,u),lerp(8,2,u),42,.003)
     elif sh=='ara':u=(t-z('ama',1))/2;bak((0,0,c+13),lerp(62,54,u),lerp(-104,-96,u),lerp(12,6,u),42,.003)
     elif sh=='ic2':u=(t-z('kapı'))/4.4;bak((lerp(-.4,.4,u),6,c+lerp(12.6,14.4,u)),lerp(10.8,10,u),lerp(-94,-86,u),lerp(-8,-14,u),74,.002)
-    elif sh=='kay':u=(t-z('fren'))/3.7;bak((.3,6,c+lerp(15,15.6,u)),lerp(9.4,7.6,u),lerp(-98,-90,u),lerp(-10,-14,u),70,.002)
-    elif sh in('sa','son'):u=(t-z('a' if sh=='sa' else 'yorumlara'))/(2.2 if sh=='sa' else 3.8);bak((.2,7,c+(16.6 if sh=='sa' else 14.6)),lerp(8.6,5.6,u) if sh=='sa' else lerp(12.4,11.6,u),lerp(-92,-88,u) if sh=='sa' else lerp(-100,-90,u),-12 if sh=='sa' else -8,66 if sh=='sa' else 76,.002)
-    elif sh=='sb':u=(t-z('b'))/2.6;bak((4.6,4.5,c+lerp(7.6,6.7,u)),lerp(7.5,4.6,u),lerp(-108,-98,u),6,46,.02)
+    elif sh=='kay':u=(t-z('sakın'))/5.2;bak((.3,6,c+lerp(15,15.6,u)),lerp(9.4,7.6,u),lerp(-98,-90,u),lerp(-10,-14,u),70,.002)
+    elif sh=='son':u=(t-z('olsan')+.4)/2.6;bak((.2,7,c+14.6),lerp(12.4,11.2,u),lerp(-100,-90,u),-8,76,.002)
+    elif sh=='sb':u=(t-z('alarma'))/2.6;bak((4.6,4.5,c+lerp(7.6,6.7,u)),lerp(7.5,4.6,u),lerp(-108,-98,u),6,46,.02)
     elif sh=='cark':
         a=aci(t);Q.rotation_euler=(0,-a,0);q=ss(W0+.6,WK,t)
         for m,b in AGR:m.rotation_euler=(0,b+lerp(-.28,ACK,q),0)
