@@ -11,8 +11,8 @@ for k in range(KA,KB):
     b=k*KAT
     for x in(-6.75,6.75):kut('duv',(4.5,.9,KAT),(x,6.9,b+KAT/2),BET,KUL,.02)
     kut('lento',(9,.9,9),(0,6.9,b+25.5),BET,KUL,.02);kut('doseme',(18,14,2.2),(0,14.3,b-1.1),BET,KUL,.05);kut('hali',(17.6,13.4,.15),(0,14.3,b+.05),YER,KUL,.02)
-    kut('duvs',(1.2,16,KAT),(-9.6,-.6,b+KAT/2),BET,KUL,.03);kut('duvs2',(1.2,16,KAT),(9.6,-.6,b+KAT/2),BET,KUL,.03)
-    harf(str(k),7.2,(0,6.35,b+25.6),yanar('no%d'%k,(1.,.72,.25),lambda t,k=k:.9),KUL,kal=.06)
+    [kut('duvs',(9,16,KAT-.3),(x,-.6,b+KAT/2),BET,KUL,.12) for x in(-13.5,13.5)];kut('serit',(9.05,.2,1.6),(-13.5,-8.65,b+.4),SRI,KUL,.03);kut('serit',(9.05,.2,1.6),(13.5,-8.65,b+.4),SRI,KUL,.03);harf(str(k),6.4,(-13.3,-8.7,b+13),isik('kn%d'%k,(1.,.75,.3),2.2),KUL,kal=.05)
+    if k<6:harf(str(k),7.2,(0,6.35,b+25.6),yanar('no%d'%k,(1.,.72,.25),lambda t,k=k:.9),KUL,kal=.06)
     for s in(-1,1):
         o=kut('kkap',(4.55,.35,21),(s*2.27,7.6,b+10.5),PAS,KUL,.05);o['k'],o['s']=k,s
     kut('kasa',(.4,1.1,21.6),(-4.7,6.8,b+10.6),CKM,KUL,.05);kut('kasa',(.4,1.1,21.6),(4.7,6.8,b+10.6),CKM,KUL,.05);kut('kasau',(9.8,1.1,.5),(0,6.8,b+21.4),CKM,KUL,.05)
@@ -128,11 +128,13 @@ def poz(t,sh):
     for o in kapk:o.location.x=o['s']*(2.27+(2.5 if o['k']==DK and ac else 0))
     RAK['12'].hide_render=sh!='ic1';RAK['5'].hide_render=sh not in('ic2','kay','sa','sb','son','ara')
     LB.data.energy=1700 if T<z('söndü')-.05 or z('söndü')+.05<T<z('söndü')+.12 else 0;LK.data.energy=0 if T<z('söndü')+.2 else 420+160*math.sin(T*5)
-    if sh in('ip1','ip2') or sh in('dus','ara'):ipler(T if sh!='ara' else 99)
+    ipler(99 if T>t_dur else T)
     if sh=='ara':
         for i in range(5):UST[i].hide_render=True;[setattr(o,'hide_render',True) for o in TELU[i]]
     else:
         for i in range(5):UST[i].hide_render=sh in('ic2','kay','sa','sb','son')
+    for o in KAB.objects:
+        if o.name.startswith('tut'):o.hide_render=sh=='sb'
     AYK.location.x=1.1+.05*math.sin(t*2)
     if sh=='ip1':
         d=t-.18;s=.35*math.exp(-max(0,d)*4)*math.sin(d*40)*(d>0);bak((.2+s,0,c+34+s),lerp(37,31,t/2.9),lerp(-70,-78,t/2.9),lerp(9,14,t/2.9),40,.006)
@@ -143,7 +145,7 @@ def poz(t,sh):
     elif sh=='ic2':u=(t-z('kapı'))/4.4;bak((lerp(-.4,.4,u),6,c+lerp(12.6,14.4,u)),lerp(10.8,10,u),lerp(-94,-86,u),lerp(-8,-14,u),74,.002)
     elif sh=='kay':u=(t-z('fren'))/3.7;bak((.3,6,c+lerp(15,15.6,u)),lerp(9.4,7.6,u),lerp(-98,-90,u),lerp(-10,-14,u),70,.002)
     elif sh in('sa','son'):u=(t-z('a' if sh=='sa' else 'yorumlara'))/(2.2 if sh=='sa' else 3.8);bak((.2,7,c+(16.6 if sh=='sa' else 14.6)),lerp(8.6,5.6,u) if sh=='sa' else lerp(12.4,11.6,u),lerp(-92,-88,u) if sh=='sa' else lerp(-100,-90,u),-12 if sh=='sa' else -8,66 if sh=='sa' else 76,.002)
-    elif sh=='sb':u=(t-z('b'))/2.6;bak((4.75,4.5,c+lerp(9.4,8.2,u)),lerp(7.5,4.6,u),lerp(-112,-100,u),6,40,.02)
+    elif sh=='sb':u=(t-z('b'))/2.6;bak((4.6,4.5,c+lerp(7.6,6.7,u)),lerp(7.5,4.6,u),lerp(-108,-98,u),6,46,.02)
     elif sh=='cark':
         a=aci(t);Q.rotation_euler=(0,-a,0);q=ss(W0+.6,WK,t)
         for m,b in AGR:m.rotation_euler=(0,b+lerp(-.28,ACK,q),0)
