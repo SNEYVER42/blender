@@ -3,7 +3,7 @@ from parca import *
 random.seed(8);z=soz('kapak');SR_=int(z.son*30)
 SOK,KAREK,YUV,KES_=[set_(a) for a in('sokak','kare','yuvarlak','kesitset')]
 TG_=z('ertesi')-.05;gun=lambda t:1. if t>=TG_ else 0.
-sc.view_settings.exposure=.1;BG=W.node_tree.nodes['Background']
+sc.view_settings.exposure=.32;BG=W.node_tree.nodes['Background']
 def kagit(ad,gece,gunduz=None,parla=0.,doku=.35):
     n=N(ad);P=n('TexCoord').outputs['Object'];g=n.gur(9.,6,P);g2=n.gur(.35,4,P);r=n.mix(deger(n,gun),gece,gunduz or gece);k=n.mix(n.ara(g2,.3,.7,0,1),n.mix(.16,r,(0.,0.,0.)),r)
     if parla:n.bag(Emission_Color=r,Emission_Strength=parla)
@@ -75,8 +75,8 @@ for i in range(260):o=cizgi('yg',[(0,0,0),(.12,0,1.9)],.028,YGM,SOK);YG.append((
 OLA=isik('ola',(1.,.75,.12),3.2);OLB=isik('olb',(.2,1.,.55),2.6)
 def cubuk(ad,L,mt,c,yer,a,yazi_,yo,sz=1.15):
     k=nes(ad,None,c,None,None,yer,(0,0,a));kut('cb',(L,.2,.1),(0,0,0),mt,c,.02,k);[kut('cbu',(.2,.95,.1),(s*L/2,0,0),mt,c,.02,k) for s in(-1,1)];harf(yazi_,sz,(0,yo,0),mt,c,k,(0,0,0),.03) if yazi_ else None;return k
-CBK=cubuk('kenar',6.,OLB,KAREK,(0,-5.3,.15),0,'KENAR',-1.3);CBC=cubuk('capraz',8.48,OLA,KAREK,(0,0,.22),PI/4,None,0);HCP=harf('ÇAPRAZ DAHA UZUN',1.15,(0,-8.6,.15),OLA,KAREK,None,(0,0,0),.03)
-CBY=cubuk('cap',6.8,OLA,YUV,(0,0,.62),0,None,0);CBE=cubuk('cap2',6.8,OLB,YUV,(0,-5.6,.15),0,'HEP AYNI',-1.4)
+CBK=cubuk('kenar',6.,OLB,KAREK,(0,5.3,.15),0,'KENAR',1.25);CBC=cubuk('capraz',8.48,OLA,KAREK,(0,0,.22),PI/4,None,0);HCP=harf('ÇAPRAZ DAHA UZUN',1.15,(0,8.7,.15),OLA,KAREK,None,(0,0,0),.03)
+CBY=cubuk('cap',6.8,OLA,YUV,(0,0,.62),0,None,0);CBE=cubuk('cap2',6.8,OLB,YUV,(0,5.7,.15),0,'HEP AYNI',1.4)
 # --- kesit kuyu (düşüş) ---
 CX=400.;D2=[(-3.,0),(-3.,0)]
 for i,(a,b,mt) in enumerate(((0,-.6,YOLM),(-.6,-1.3,BRZ),(-1.3,-2.6,KLDM),(-2.6,-12,MT[2]),(-12,-26,MT[1]),(-26,-70,MT[0]))):
@@ -113,9 +113,9 @@ def kare_dus(t,a,b,c_,d_): # kalk, dön, çaprazla, düş
     u=ss(a,a+.7,t);y=ss(a+.45,b,t);g=ss(c_,d_,t);f=max(0,t-d_);return Vector((0,0,.25+lerp(0,5.4,u)-g*4.1-55*f*f-6*f)),PI/4*y,PI/2*ss(a+.25,b-.1,t)
 def poz(t,sh):
     T=T0[0];guncelle(T);g=gun(T);kr_=sh in('kanca','asagi','kare','yeni','son','gun');kapali(*((KES_,) if sh=='dus' else (SOK,KAREK if kr_ else YUV)))
-    BG.inputs[0].default_value=(.95,.8,.55,1) if g else (.12,.4,.42,1);BG.inputs[1].default_value=.75 if g else .3
+    BG.inputs[0].default_value=(.95,.8,.55,1) if g else (.12,.4,.42,1);BG.inputs[1].default_value=.5
     for l in LMB:l.data.energy=0 if g else 15000
-    AL.data.energy=1500 if g else 4200;GL.data.energy=150000 if g else 0;DL.data.energy=9000 if not g else 16000
+    AL.data.energy=1200 if g else 7500;GL.data.energy=98000 if g else 0;DL.data.energy=30000 if not g else 12000
     for o,x,y,f in YG:
         o.hide_render=bool(g) or sh=='dus' or (x*x+y*y<16 and sh!='asagi');q=(f+t*2.1+.0)-math.floor(f+T*2.1);o.location=(x+q*-2.4+2.4,y,34-q*36 if sh not in('kanca','bas','kare','yuv','ayni') else 22-q*24)
     [setattr(o,'hide_render',sh in('kanca','asagi','kare','yuv','ayni','dus')) for o in SEN.hep];KNI.location=(7.6,3.4,0) if g else (0,0,-300)
@@ -124,7 +124,7 @@ def poz(t,sh):
     if sh=='kanca':
         p,y,a=kare_dus(t+.55,0,.75,.8,1.5);KKP.location=p;qd(KKP,y,a);u=t/1.8;bak((0,0,.8),lerp(27,22,u),lerp(-104,-92,u),lerp(33,44,u),42,.004)
     elif sh=='asagi':
-        u=(t-z('şu')+.05);KKP.location=(0,0,-1.5-u*20-14*u*u+6.5);qd(KKP,PI/4,PI/2+.08*math.sin(u*3));zz=-7-u*15-7*u*u;bak((.2,.4,zz+20),20+.0,-90+u*14,-86,70,.001,8)
+        u=(t-z('şu')+.05);zz=-7-u*15-7*u*u;KKP.location=(0,0,zz+9.5-1.5*u);qd(KKP,PI/4,PI/2+.08*math.sin(u*3));bak((.2,.4,zz+20),20+.0,-90+u*14,-86,70,.001,8)
     elif sh=='sokak':p=(t-z('gece'))*.62;SEN(yuru(p,-17,0));qd(YKP,0,.0);YKP.location=(0,0,.12);YKP.rotation_quaternion=Quaternion((0,1,0),.07);u=(t-z('gece'))/1.8;bak((-4+u*2,4,lerp(17,14.5,u)),lerp(62,52,u),lerp(-100,-88,u),lerp(5,8,u),46,.003)
     elif sh=='bas':
         t1=z('kapağına');u=cl((t-t1+.75)/.85);b=ss(t1+.1,t1+.5,t);SEN(adim(u,b));a=.07-.36*b+.05*math.sin((t-t1)*20)*math.exp(-max(0,t-t1-.4)*4)*(t>t1+.4);YKP.location=(.15*b,0,.14+.42*b);YKP.rotation_mode='QUATERNION';YKP.rotation_quaternion=Quaternion((0,1,0),-a);w=(t-z('yerinden'))/2.6;s=.12*math.exp(-max(0,t-t1-.1)*5)*math.sin(t*50)*(t>t1+.1);bak((-1.+s,0,2.6+s),lerp(24,18,w),lerp(-70,-84,w),lerp(7,13,w),42,.006)
@@ -135,7 +135,7 @@ def poz(t,sh):
     elif sh=='yuv':
         a0,a1,a2,a3=z('ama'),z('döndü'),z('yan',1),z('düşmedi')+.12;k=ss(a0+.1,a0+1.,t);sp=2*PI*1.5*ss(a1-.1,a2+.25,t);an=PI/2*k-math.radians(48)*ss(a2-.05,a2+.35,t)*(1-ss(a2+.35,a2+.7,t))*1.-(PI/2)*ss(a3-.32,a3,t)*1.;an=max(0,an);yk=KY(an) if t>a0+1 else lerp(.25,KY(PI/2),k)+3.2*math.sin(PI*k);d=t-a3;an+=.07*math.exp(-max(0,d)*7)*abs(math.sin(d*26))*(d>0);YKP.location=(0,0,yk);qd(YKP,sp,an);u=(t-a0)/4.3;s=.12*math.exp(-max(0,d)*7)*math.sin(d*55)*(d>0);bak((s,-.6,1.4+s),lerp(28,23,u),lerp(-76,-100,u),lerp(24,38,u),42,.004)
     elif sh=='ayni':
-        u=(t-z('çünkü'))/2.2;YKP.location=(0,0,.25);qd(YKP,0,0);CBY.rotation_euler=(0,0,-3.6*u*1.4);bak((0,-1.6,0),lerp(27,24,u),-90,lerp(66,76,u),42,.003)
+        u=(t-z('çünkü'))/2.2;YKP.location=(0,0,.25);qd(YKP,0,0);CBY.rotation_euler=(0,0,-3.6*u*1.4);bak((0,.4,0),lerp(30,27,u),-90,lerp(66,76,u),42,.003)
     elif sh=='oh':u=(t-z('kurtuldun'))/1.1;YKP.location=(0,0,.25);qd(YKP,0,0);J=adim(1,0);SEN(yuru(.98+.0*u,-9.6,0));bak((0,0,11),lerp(44,40,u),lerp(-64,-72,u),4,42,.004)
     elif sh=='gun':p=(t-z('ertesi'))*.62;SEN(yuru(p,-20,0));KKP.location=(0,0,.25);qd(KKP,0,0);u=(t-z('ertesi'))/2.3;bak((-6+u*4,4,lerp(17,14.5,u)),lerp(62,54,u),lerp(-96,-84,u),lerp(6,8,u),46,.003)
     elif sh=='yeni':KKP.location=(0,0,.25);qd(KKP,0,0);SEN(yuru(.98,-22,0));w=ss(.1,1.3,t-z('kapağı'));u=(t-z('kapağı'))/2.6;bak((lerp(-6,0,w),0,lerp(10,.4,w)),lerp(34,20,w),lerp(-60,-84,u),lerp(6,48,w),44,.004)

@@ -33,8 +33,8 @@ def el_yazi(x0,y0,L,seed,h=5.):
     r=random.Random(seed);P=[];x=x0
     while x<x0+L:
         w=r.uniform(14,30);x1=min(x+w,x0+L);k=int((x1-x)/3.1)+1;a=r.uniform(0,6)
-        for i in range(k*8):
-            u=i/8;H_=h*(.55+.45*math.sin(int(u)*2.4+a))*(1.6 if int(u*1.01+a)%4==0 else 1);P.append((x+u*3.1+1.1*math.sin(2*PI*u),y0+1.2+H_*.5*(1-math.cos(2*PI*u)),.1))
+        for i in range(k*18):
+            u=i/18;q=int(u);tp=r.random() if i%18==0 else tp;b=(1.75 if tp<.2 else .55+.35*(tp>.6));y=.5*h*b*(1-math.cos(2*PI*u))*(1 if tp<.88 else -.8);P.append((x+u*3.3+(.95 if tp<.75 else .25)*math.sin(2*PI*u)+.32*y,y0+1.2+y,.1))
         P+=[(x1+1.5,y0+1.2,.1 if False else .1)];x=x1+5
     return P
 def cizik(ad,P,mt,r=.42):
@@ -64,7 +64,7 @@ alan(MAS,(-300,260,420),(0,0,0),3300000,150,150,(1,.86,.66));alan(MAS,(420,-60,2
 RB=3.;PAP=nes('pap',None,UC_);TUM.append(PAP);n=N('lif');P_=n('TexCoord').outputs['Object'];g=n.gur(1.,9,n('Mapping',{'Vector':P_,'Scale':(.25,1.1,1.)}).outputs[0]);g2=n.gur(2.4,8,P_);LIF=n.bag(Base_Color=n.mix(n.ara(g,.3,.7,0,1),(.66,.6,.5),(.88,.84,.76)),Roughness=.95,Normal=n.kab(n.mt('ADD',g,g2),.9,.35))
 nes('lifz',ag('lifz',[(-600,-300,0),(600,-300,0),(600,300,0),(-600,300,0)],[(0,1,2,3)]),UC_,LIF,PAP)
 for i in range(420):
-    x,y=random.uniform(-150,80),random.uniform(-16,60);a=random.uniform(0,PI);l=random.uniform(1.5,5);cizgi('tel',[(x,y,.02),(x+l*.5*math.cos(a),y+l*.5*math.sin(a),random.uniform(.1,.5)),(x+l*math.cos(a+.3),y+l*math.sin(a+.3),.0)],random.uniform(.04,.1),KGT,UC_).parent=PAP
+    x,y=random.uniform(-150,80),random.uniform(-16,60);a=random.uniform(0,PI);l=random.uniform(.8,2.6);cizgi('tel',[(x,y,.02),(x+l*.5*math.cos(a),y+l*.5*math.sin(a),random.uniform(.1,.5)),(x+l*math.cos(a+.3),y+l*math.sin(a+.3),.0)],random.uniform(.03,.06),KGT,UC_).parent=PAP
 def halka_(ad,P,mt,c,n=96): # kapalı kesitli dönel parça
     m=len(P);v=[(r*math.cos(2*PI*i/n+.02),r*math.sin(2*PI*i/n+.02),x) for i in range(n) for x,r in P];o=nes(ad,ag(ad,v,[(i*m+j,((i+1)%n)*m+j,((i+1)%n)*m+(j+1)%m,i*m+(j+1)%m) for i in range(n) for j in range(m)]),c,mt);b=bmesh.new();b.from_mesh(o.data);bmesh.ops.recalc_face_normals(b,faces=b.faces);b.to_mesh(o.data);b.free();return o
 KSM=duz('ksm',(.9,.6,.22),.4,doku=(3,.1,.02));ic_=[(RB-3.12*math.cos(a),3.12*math.sin(a)) for a in np.linspace(1.24,2.55,16)]
@@ -87,7 +87,7 @@ def tas_(i):
 TS=[tas_(i) for i in range(6)]
 for i in range(46):
     a=random.choice((random.uniform(-.25,.35),random.uniform(PI-.35,PI+.25),random.uniform(0,PI)));r=random.uniform(2.95,3.45);p=Vector((r*math.cos(a),r*math.sin(a),random.uniform(1.0,1.95)));o=nes('kbk',TS[i%6],UC_,None,None,p,(random.uniform(0,6),)*3);o.scale=(random.uniform(.24,.5),)*3;TUM.append(o);KR.append((o,p,random.Random(i)))
-OKK=isik('okk',(1.,.12,.05),3);OKY=isik('oky',(.1,1.,.4),2.4);OKA=nes('oka',None,UC_);TUM.append(OKA);prizma('ok1',[(-.7,7),(.7,7),(.7,2.4),(1.9,2.4),(0,0),(-1.9,2.4),(-.7,2.4)],.6,OKK,UC_,OKA,(0,-7,12));OKD=nes('okd',None,UC_,None,None,(0,-3.8,RB));TUM.append(OKD);a_=np.linspace(-.2,3.6,40);cizgi('ok2',[(4.7*math.cos(a),0,4.7*math.sin(a)) for a in a_],.24,OKY,UC_).parent=OKD;e=a_[-1];prizma('ok3',[(4.7*math.cos(e)-.95*math.cos(e),4.7*math.sin(e)-.95*math.sin(e)),(4.7*math.cos(e)+.95*math.cos(e),4.7*math.sin(e)+.95*math.sin(e)),(4.7*math.cos(e+.38),4.7*math.sin(e+.38))],.5,OKY,UC_,OKD)
+OKK=isik('okk',(1.,.12,.05),3);OKY=isik('oky',(.1,1.,.4),2.4);OKA=nes('oka',None,UC_);TUM.append(OKA);prizma('ok1',[(-.7,7),(.7,7),(.7,2.4),(1.9,2.4),(0,0),(-1.9,2.4),(-.7,2.4)],.6,OKK,UC_,OKA,(0,-7,12));OKD=nes('okd',None,UC_,None,None,(0,-3.8,RB));TUM.append(OKD);a_=np.linspace(-.2,3.6,40);cizgi('ok2',[(4.*math.cos(a),0,4.*math.sin(a)) for a in a_],.24,OKY,UC_).parent=OKD;e=a_[-1];prizma('ok3',[(4.*math.cos(e)-.95*math.cos(e),4.*math.sin(e)-.95*math.sin(e)),(4.*math.cos(e)+.95*math.cos(e),4.*math.sin(e)+.95*math.sin(e)),(4.*math.cos(e+.38),4.*math.sin(e+.38))],.5,OKY,UC_,OKD)
 nes('ufon',ag('ufon',[(-300,150,-60),(300,150,-60),(300,150,240),(-300,150,240)],[(0,1,2,3)]),UC_,duz('ufon',(.55,.3,.12),.9))
 alan(UC_,(-26,-34,34),(0,0,5),15000,12,12,(1,.88,.7));alan(UC_,(34,-22,12),(0,0,5),7000,8,28,(.6,.8,1));alan(UC_,(-10,60,50),(0,0,4),16000,40,20,(1,.8,.55))
 # ===== akış =====
@@ -102,7 +102,7 @@ def poz(t,sh):
     T=T0[0];guncelle(T);u_=sh[0]=='u' and sh[1:].isdigit();kapali(SNF if sh in('sinif','saat') else UC_ if u_ else MAS)
     if sh in('sinif','saat'):
         SEN(otur(0,0,t,.25));DIG[0](otur(19,19,t+3));DIG[1](otur(-19,19,t+7));s=math.floor(t*2)/2+min(1,(t*2%1)/.16)/2;SAN.rotation_euler=(0,s*.35+.4,0);YEL.rotation_euler=(0,-PI/3+t*.02,0);AKR.rotation_euler=(0,-PI/36-2*PI/12*1,0)
-        if sh=='sinif':u=t/1.8;bak((1.2,2,lerp(12,13,u)),lerp(43,36,ss(-.2,1.2,u)),lerp(-116,-104,u),lerp(17,12,u),44,.004,2)
+        if sh=='sinif':u=t/1.8;bak((4.4,6,lerp(15.5,16,u)),lerp(56,46,ss(-.2,1.2,u)),lerp(-108,-99,u),lerp(12,8,u),44,.003,4)
         else:u=(t-z('son'))/1.6;bak((17,38,33),lerp(30,20,ss(0,1,u)),lerp(-100,-88,u),lerp(-14,-6,u),42,.006)
         return
     if not u_:
@@ -122,9 +122,9 @@ def poz(t,sh):
     elif sh=='bitir':
         u=cl((t-z('son',1))/1.15);bev(SNO,cl((T-z('son',1))/1.15));p=uzer(SNP,u);y=ss(.95,1.35,t-z('son',1));elde(p+Vector((30*y,-10*y,0)),55*y);w=(t-z('son',1))/1.6;bak((lerp(-20,0,w),lerp(-46,-10,w),2),lerp(260,430,ss(.1,1,w)),lerp(-112,-94,w),lerp(46,66,w),42,.003,4)
     elif sh=='ogr':
-        [setattr(o,'hide_render',True) for o in EL.children];goster(KAL,False);bev(SNO,1);[setattr(o,'hide_render',False) for o in OEL.children];a=z('öğretmen');g=ss(a+.5,a+1.5,t);v=z('adın');tk=3.2*abs(math.sin((t-v)*7.5))*(t>v)*(t<v+.85);OEL.location=Vector((120,150,60)).lerp(Vector((16,120,-6.4)),g)+Vector((0,0,tk));u=(t-a)/2.9;bak((lerp(10,-6,ss(.1,.6,u)),lerp(40,116,ss(.1,.6,u)),3),lerp(420,215,ss(.1,.7,u)),lerp(-96,-84,u),lerp(66,52,u),42,.004,4)
+        [setattr(o,'hide_render',True) for o in EL.children];goster(KAL,False);bev(SNO,1);[setattr(o,'hide_render',False) for o in OEL.children];a=z('öğretmen');g=ss(a+.5,a+1.5,t);v=z('adın');tk=3.2*abs(math.sin((t-v)*7.5))*(t>v)*(t<v+.85);OEL.location=Vector((120,150,60)).lerp(Vector((-6,120,-6.4)),g)+Vector((0,0,tk));u=(t-a)/2.9;bak((lerp(10,-32,ss(.1,.6,u)),lerp(40,116,ss(.1,.6,u)),3),lerp(420,250,ss(.1,.7,u)),lerp(-96,-84,u),lerp(66,52,u),42,.004,4)
     elif sh=='ad':
-        goster(KAL,True);bev(SNO,1);a=z('kalem');q=cl((t-a)/1.35);bev(ADO,cl((T-a)/1.35));p=uzer(ADP,q);elde(p);u=(t-a)/1.6;bak((p.x*.5+0,118,5),lerp(190,150,u),lerp(-124,-114,u),lerp(42,34,u),42,.006,6)
+        goster(KAL,True);bev(SNO,1);a=z('kalem');q=cl((t-a)/1.35);bev(ADO,cl((T-a)/1.35));p=uzer(ADP,q);elde(p);u=(t-a)/1.6;bak((p.x*.4-22,118,5),lerp(215,180,u),lerp(-124,-114,u),lerp(42,34,u),42,.006,6)
     elif sh=='son':
         goster(KAL,True);bev(SNO,1);bev(ADO,1);[setattr(o,'hide_render',True) for o in EL.children];a=z('seninki');q=ss(a-.1,a+1.15,t);yn=.62;KAL.location=Vector((lerp(-20,2,q),lerp(-150,-196,q),4.7+30*(1-ss(a-.1,a+.3,t))));k0=Vector((math.cos(yn),math.sin(yn)*-1*0+.12,.008)).to_track_quat('Z','Y');KAL.rotation_quaternion=k0@Quaternion((0,0,1),-9*q);u=(t-a)/2.4;bak((22,-222,4),lerp(330,270,u),lerp(-104,-90,u),lerp(40,58,u),42,.004,4)
     if u_:
@@ -142,11 +142,11 @@ def poz(t,sh):
             r=random.Random(i);d=t-z('döndü')-.05-r.uniform(0,.12) if sh=='u5' else -1;g=ss(z('kurumuş')+.1+i*.016,z('kurumuş')+.5+i*.016,T) if sh=='u3' else 1.;o.hide_render=not kb or g<.03;b=.24+.26*((i*37%10)/10);o.scale=(b*max(g,.03),)*3
             if d>0:w=Vector((p.x,p.y-1.2,0)).normalized()*r.uniform(8,24);o.location=p+Vector((w.x*d,w.y*d-5*d,r.uniform(6,20)*d-45*d*d));o.location.z=max(o.location.z,.25);o.rotation_euler=(d*r.uniform(-12,12),d*9,i)
             else:o.location=p+Vector((tt*.6,0,0));o.rotation_euler=(i,i*.7,i*.3)
-        dw=z('döndürmen');goster(OKA,sh=='u4' and T<dw-.08);goster(OKD,(sh=='u4' and T>=dw-.05) or sh=='u5');OKA.location=(8.6,0,-1.6*abs(math.sin(t*6)));OKD.rotation_euler=(0,(t-dw)*(1.2 if sh=='u4' else 5),0)
+        dw=z('döndürmen');goster(OKA,sh=='u4' and T<dw-.08);goster(OKD,(sh=='u4' and T>=dw-.05) or sh=='u5');OKA.location=(4.6,0,-1.6*abs(math.sin(t*6)));OKD.rotation_euler=(0,(t-dw)*(1.2 if sh=='u4' else 5),0)
         if sh=='u1':u=(t-z('orada'))/2.;bak((0,0,lerp(9,4.2,ss(0,.8,u))),lerp(52,25,ss(0,.9,u)),lerp(-62,-82,u),lerp(16,9,u),40,.008,1)
         elif sh=='u2':u=(t-a1)/3.2;bak((1.2,0,4.),lerp(25,29,u),lerp(-100,-116,u),lerp(12,18,u),40,.007,2)
         elif sh=='u3':u=(t-z('kurumuş'))/2.;bak((lerp(-1.6,-2.4,u),0,2.8),lerp(17,12.5,u),lerp(-74,-88,u),lerp(6,12,u),40,.012,1.5)
-        elif sh=='u4':u=(t-z('bastırmak'))/2.9;bak((.8,0,5.4),lerp(30,26,u),lerp(-96,-82,u),lerp(10,14,u),40,.006,2)
+        elif sh=='u4':u=(t-z('bastırmak'))/2.9;bak((.8,0,5.4),lerp(34,30,u),lerp(-96,-82,u),lerp(10,14,u),40,.006,2)
         else:u=(t-z('döndü'))/.85;bak((1.,0,4),lerp(22,27,u),lerp(-92,-112,u),lerp(8,15,u),40,.007,2)
 grupla('yuva',HZ);grupla('top',TOP)
 if __name__=='__main__':print('kare',SR_);basla(poz,KES,sure=SR_)
