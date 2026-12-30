@@ -1,0 +1,13 @@
+# kutu/ses/indir.txt (ad + geçici ses adresi) değişince sesleri depoya indirir
+name: ses
+on: {push: {branches: [main], paths: ['kutu/ses/indir.txt']}}
+permissions: {contents: write}
+jobs:
+  indir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - working-directory: kutu/ses
+        run: |
+          while read -r ad url; do curl -fsSL "$url" -o "$ad.mp3"; test "$(stat -c %s "$ad.mp3")" -gt 50000; done < indir.txt
+          rm indir.txt; git config user.name kutu; git config user.email actions@github.com; git add -A .; git commit -qm "Sesler"; git pull -q --rebase; git push -q
