@@ -1,7 +1,7 @@
 # ekran yazıları: yazi(resim, saniye, sahne). ses/<sahne>.json varsa tek kelime altyazı da basılır
 import json,os
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
-SAHNE={'kemer':[(-1,1.7,'KAMYON DURDU!',260,96),(1.8,3.4,'YARIM SANİYE',260,112),(7.4,9.9,'BU BİLYE NE YAPIYOR?',260,74),(13.6,14.95,'KİLİTLENDİ',260,112),(15,17,'PİL YOK',260,112)],
+SAHNE={'kemer':[(-1,1.7,'KAMYON DURDU!',260,84),(1.8,3.4,'YARIM SANİYE',260,98),(7.4,9.9,'BU BİLYE NE YAPIYOR?',260,68),(13.6,14.95,'KİLİTLENDİ',260,112),(15,17,'PİL YOK',260,112)],
  'ip':[(-1,2.7,'İP KOPTU!',260,120),(15.75,18.1,'HIZ SINIRI AŞILDI',260,84),(18.3,20.9,'SON ŞANS: FREN',260,92),(21.05,22.8,'DURDUN',260,120)],
  'kilit':[(-1,2.9,'NEDEN DÖNMÜYOR?',250,78),(3.3,5.4,'KİLİDİ KESELİM',250,92),(6.7,8.9,'5 KÜÇÜK PİM',250,96),(7.4,8.9,'HER BİRİ İKİ PARÇA',350,72),(9.3,11.2,'YANLIŞ ANAHTAR',250,88),(11.5,14.2,'PİMLER ARAYA GİRDİ',250,74),(12.8,14.2,'KİLİT DÖNMEZ',350,84),(15.4,17.6,'DOĞRU ANAHTAR',250,88),(18.1,21.6,'HEPSİ AYNI ÇİZGİDE',250,76),(22.5,24.1,'ARTIK DÖNER',250,92),(24.4,26.6,'AÇILDI',250,104),(28.2,99,'ANAHTAR ÇIKINCA',250,80),(28.6,99,'YİNE KİLİTLİ',350,92)],
  'tunel':[(.2,3.9,'YERİN ALTINDA',250,92),(.4,3.9,'BU NE YAPIYOR?',350,92),(4.6,8.7,'TÜNEL AÇIYOR',250,96),(9.3,10.6,'İÇİNDE NE VAR?',250,92),(10.9,13.7,'BETON HALKA DÖŞÜYOR',250,72),(14.1,16.5,'PİSTONLAR İTİYOR',250,84),(17.1,99,'VE İLERLİYOR',250,96)],
